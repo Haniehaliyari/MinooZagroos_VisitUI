@@ -106,9 +106,17 @@
                         }
                     </label>
                     <label class="visitor-field"><span>تعداد <b>*</b></span><input type="number" min="0.001" step="0.001" @bind="newLineTedad" disabled="@addingLine" /></label>
-                    <div class="pish-add-line-action"><button type="button" class="visitor-button visitor-button-primary" @onclick="AddLineAsync" disabled="@addingLine || loadingCombos">@(addingLine ? "در حال ثبت و محاسبه..." : "ثبت کالا و محاسبه")</button></div>
+                    <div class="pish-add-line-action"><button type="button" class="visitor-button visitor-button-primary" @onclick="AddLineAsync" disabled="@addingLine">@(addingLine ? "در حال ثبت و محاسبه..." : "ثبت کالا و محاسبه")</button></div>
                 </div>
-                @if (!string.IsNullOrWhiteSpace(comboError)) { <div class="visitor-inline-error">@comboError</div> }
+                @if (!string.IsNullOrWhiteSpace(comboError))
+                {
+                    <div class="visitor-inline-error">
+                        @comboError
+                        <button type="button" class="visitor-button visitor-button-light" @onclick="LoadCombosAsync" disabled="@loadingCombos">
+                            @(loadingCombos ? "در حال دریافت..." : "دریافت مجدد فهرست کالا")
+                        </button>
+                    </div>
+                }
             </div>
 
             <div class="pish-form-section pish-existing-lines-section">
@@ -200,11 +208,20 @@
         {
             using var client = await ApiClient.CreateAuthorizedClientAsync();
             var payload = await GetJsonAsync(client, "api/v1/Kala/GetKalaByCombo");
+            var receivedKalas = ReadArray(payload)
+                .Select(ReadLookup)
+                .Where(x => x.Id != 0 && !string.IsNullOrWhiteSpace(x.Title))
+                .ToList();
             kalas.Clear();
-            kalas.AddRange(ReadArray(payload).Select(ReadLookup).Where(x => x.Id != 0 && !string.IsNullOrWhiteSpace(x.Title)));
-            if (kalas.Count == 0) comboError = "فهرست کالا از سرویس دریافت نشد.";
+            kalas.AddRange(receivedKalas);
+            if (kalas.Count == 0)
+                comboError = "پاسخ سرویس کالا دریافت شد، اما هیچ ردیف معتبری با شناسه و نام کالا پیدا نشد.";
         }
-        catch (Exception ex) { comboError = ex.Message; }
+        catch (Exception ex)
+        {
+            kalas.Clear();
+            comboError = "دریافت فهرست کالا ناموفق بود: " + ex.Message;
+        }
         finally { loadingCombos = false; }
     }
 
@@ -217,7 +234,15 @@
         newLineTedad = 1;
         addLineError = null;
         showItemsModal = true;
-        await ReloadLinesAsync();
+        try
+        {
+            await ReloadLinesAsync();
+        }
+        catch (Exception ex)
+        {
+            allLines.Clear();
+            addLineError = "دریافت اقلام قبلی ناموفق بود؛ می‌توانید همچنان کالای جدید اضافه کنید. جزئیات: " + ex.Message;
+        }
     }
 
     private void CloseItemsModal()
