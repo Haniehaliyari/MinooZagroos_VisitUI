@@ -43,13 +43,13 @@
             <div class="visitor-form-grid pish-header-grid">
                 <label class="visitor-field">
                     <span>نوع پرداخت <b>*</b></span>
-                    <input value="@noePardakhtSearch" @oninput="e => { noePardakhtSearch = e.Value?.ToString() ?? ""; form.NoePardakhtSN = ""; }" placeholder="جستجوی کد یا نام نوع پرداخت" autocomplete="off" />
+                    <input value="@noePardakhtSearch" @oninput="OnNoePardakhtSearchChanged" placeholder="جستجوی کد یا نام نوع پرداخت" autocomplete="off" />
                     @if (!string.IsNullOrWhiteSpace(noePardakhtSearch))
                     {
                         <div class="pish-combo-options">
                             @foreach (var item in FilterLookup(noePardakhts, noePardakhtSearch))
                             {
-                                <button type="button" @onclick="() => { form.NoePardakhtSN = item.Id.ToString(CultureInfo.InvariantCulture); noePardakhtSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @onclick="() => SelectNoePardakht(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
@@ -60,39 +60,39 @@
                 </label>
                 <label class="visitor-field">
                     <span>نوع تحویل <b>*</b></span>
-                    <input value="@noeTahvilSearch" @oninput="e => { noeTahvilSearch = e.Value?.ToString() ?? ""; form.NoeTahvilSN = ""; }" placeholder="جستجوی کد یا نام نوع تحویل" autocomplete="off" />
+                    <input value="@noeTahvilSearch" @oninput="OnNoeTahvilSearchChanged" placeholder="جستجوی کد یا نام نوع تحویل" autocomplete="off" />
                     @if (!string.IsNullOrWhiteSpace(noeTahvilSearch))
                     {
                         <div class="pish-combo-options">
                             @foreach (var item in FilterLookup(noeTahvil, noeTahvilSearch))
                             {
-                                <button type="button" @onclick="() => { form.NoeTahvilSN = item.Id.ToString(CultureInfo.InvariantCulture); noeTahvilSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @onclick="() => SelectNoeTahvil(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
                 </label>
                 <label class="visitor-field">
                     <span>مشتری <b>*</b></span>
-                    <input value="@moshtariSearch" @oninput="e => { moshtariSearch = e.Value?.ToString() ?? ""; form.MoshtariInfoSN = ""; }" placeholder="جستجوی کد یا نام مشتری" autocomplete="off" />
+                    <input value="@moshtariSearch" @oninput="OnMoshtariSearchChanged" placeholder="جستجوی کد یا نام مشتری" autocomplete="off" />
                     @if (!string.IsNullOrWhiteSpace(moshtariSearch))
                     {
                         <div class="pish-combo-options">
                             @foreach (var item in FilterLookup(moshtaris, moshtariSearch))
                             {
-                                <button type="button" @onclick="() => { form.MoshtariInfoSN = item.Id.ToString(CultureInfo.InvariantCulture); moshtariSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @onclick="() => SelectMoshtari(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
                 </label>
                 <label class="visitor-field">
                     <span>ویزیتور <b>*</b></span>
-                    <input value="@visitorSearch" @oninput="e => { visitorSearch = e.Value?.ToString() ?? ""; form.VisitorSN = ""; }" placeholder="جستجوی کد یا نام ویزیتور" autocomplete="off" />
+                    <input value="@visitorSearch" @oninput="OnVisitorSearchChanged" placeholder="جستجوی کد یا نام ویزیتور" autocomplete="off" />
                     @if (!string.IsNullOrWhiteSpace(visitorSearch))
                     {
                         <div class="pish-combo-options">
                             @foreach (var item in FilterLookup(visitors, visitorSearch))
                             {
-                                <button type="button" @onclick="() => { form.VisitorSN = item.Id.ToString(CultureInfo.InvariantCulture); visitorSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @onclick="() => SelectVisitor(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
@@ -256,6 +256,16 @@
         }
         return new LookupItem { Id = id, Title = title, Code = code };
     }
+
+    private void OnNoePardakhtSearchChanged(ChangeEventArgs e) { noePardakhtSearch = e.Value?.ToString() ?? string.Empty; form.NoePardakhtSN = string.Empty; }
+    private void OnNoeTahvilSearchChanged(ChangeEventArgs e) { noeTahvilSearch = e.Value?.ToString() ?? string.Empty; form.NoeTahvilSN = string.Empty; }
+    private void OnMoshtariSearchChanged(ChangeEventArgs e) { moshtariSearch = e.Value?.ToString() ?? string.Empty; form.MoshtariInfoSN = string.Empty; }
+    private void OnVisitorSearchChanged(ChangeEventArgs e) { visitorSearch = e.Value?.ToString() ?? string.Empty; form.VisitorSN = string.Empty; }
+
+    private void SelectNoePardakht(LookupItem item) { form.NoePardakhtSN = item.Id.ToString(CultureInfo.InvariantCulture); noePardakhtSearch = item.Title; }
+    private void SelectNoeTahvil(LookupItem item) { form.NoeTahvilSN = item.Id.ToString(CultureInfo.InvariantCulture); noeTahvilSearch = item.Title; }
+    private void SelectMoshtari(LookupItem item) { form.MoshtariInfoSN = item.Id.ToString(CultureInfo.InvariantCulture); moshtariSearch = item.Title; }
+    private void SelectVisitor(LookupItem item) { form.VisitorSN = item.Id.ToString(CultureInfo.InvariantCulture); visitorSearch = item.Title; }
 
     private static IEnumerable<LookupItem> FilterLookup(IEnumerable<LookupItem> source, string search)
     {
