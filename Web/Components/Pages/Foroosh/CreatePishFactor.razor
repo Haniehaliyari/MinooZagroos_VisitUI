@@ -149,10 +149,27 @@
         try
         {
             using var client = await ApiClient.CreateAuthorizedClientAsync();
+            // کدهای نوع پرداخت و نوع تحویل طبق قرارداد قطعی سیستم؛
+            // برای جلوگیری از نمایش عنوان/شناسه اشتباه، این دو فهرست مستقل از پاسخ Combo ساخته می‌شوند.
+            noePardakhts.Clear();
+            noePardakhts.AddRange(new[]
+            {
+                new LookupItem { Id = 1, Title = "چک", Code = "1" },
+                new LookupItem { Id = 2, Title = "نقد", Code = "2" },
+                new LookupItem { Id = 3, Title = "بر حسب قرارداد", Code = "3" },
+                new LookupItem { Id = 4, Title = "چک نقد", Code = "4" }
+            });
+
+            noeTahvil.Clear();
+            noeTahvil.AddRange(new[]
+            {
+                new LookupItem { Id = 0, Title = "تحویل در مقابل کد پرداخت", Code = "0" },
+                new LookupItem { Id = 1, Title = "تحویل در مقابل رسید", Code = "1" },
+                new LookupItem { Id = 2, Title = "حمل مستقیم", Code = "2" }
+            });
+
             var definitions = new[]
             {
-                ("نوع پرداخت", "api/v1/NoePardakht/GetNoePardakhtByCombo", noePardakhts),
-                ("نوع تحویل", "api/v1/NoeTahvil/GetNoeTahvilByCombo", noeTahvil),
                 ("مشتری", "api/v1/Moshtari/GetMoshtariInfoByCombo", moshtaris),
                 ("ویزیتور", "api/v1/Visitor/GetVisitorByCombo", visitors)
             };
@@ -184,7 +201,7 @@
         pageError = null;
         if (!TryDecimal(form.NoePardakhtSN, out var payment) || payment == 0)
         { pageError = "نوع پرداخت را انتخاب کنید."; return; }
-        if (!TryDecimal(form.NoeTahvilSN, out var delivery) || delivery == 0)
+        if (!TryDecimal(form.NoeTahvilSN, out var delivery) || delivery < 0 || delivery > 2)
         { pageError = "نوع تحویل را انتخاب کنید."; return; }
         if (!TryDecimal(form.MoshtariInfoSN, out var customer) || customer == 0)
         { pageError = "مشتری را انتخاب کنید."; return; }
