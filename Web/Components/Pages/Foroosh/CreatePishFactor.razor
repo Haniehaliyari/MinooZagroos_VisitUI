@@ -41,32 +41,39 @@
             <div class="pish-form-section create-pishfactor-section">
                 <div class="visitor-form-section-title">مرحله اول ـ اطلاعات سربرگ پیش‌فاکتور</div>
                 <div class="visitor-form-grid create-pishfactor-grid">
-                    <label class="visitor-field"><span>نوع پرداخت</span><select @bind="form.NoePardakhtSN" disabled="@masterSaved"><option value="">انتخاب نوع پرداخت</option>@foreach(var x in noePardakhts){<option value="@x.Id">@x.Title</option>}</select></label>
-                    <label class="visitor-field"><span>شرح پیش‌فاکتور</span><input @bind="form.PishFactorDs" maxlength="500" placeholder="شرح پیش‌فاکتور را وارد کنید" disabled="@masterSaved" /></label>
-                    <label class="visitor-field"><span>نوع تحویل</span><select @bind="form.NoeTahvilSN" disabled="@masterSaved"><option value="">انتخاب نوع تحویل</option>@foreach(var x in noeTahvil){<option value="@x.Id">@x.Title</option>}</select></label>
+                    <label class="visitor-field"><span>نوع پرداخت</span><select @bind="form.NoePardakhtSN" disabled="@(masterSaved || masterCreated)"><option value="">انتخاب نوع پرداخت</option>@foreach(var x in noePardakhts){<option value="@x.Id">@x.Title</option>}</select></label>
+                    <label class="visitor-field"><span>شرح پیش‌فاکتور</span><input @bind="form.PishFactorDs" maxlength="500" placeholder="شرح پیش‌فاکتور را وارد کنید" disabled="@(masterSaved || masterCreated)" /></label>
+                    <label class="visitor-field"><span>نوع تحویل</span><select @bind="form.NoeTahvilSN" disabled="@(masterSaved || masterCreated)"><option value="">انتخاب نوع تحویل</option>@foreach(var x in noeTahvil){<option value="@x.Id">@x.Title</option>}</select></label>
                     <label class="visitor-field"><span>تاریخ صدور</span><input value="@form.SodoorDateText" readonly aria-readonly="true" /></label>
                     <label class="visitor-field"><span>وضعیت</span><input value="موقت" readonly aria-readonly="true" class="create-pishfactor-readonly create-pishfactor-status" /></label>
                     <label class="visitor-field"><span>کارتن</span><input value="@FormatNumber(form.Karton)" readonly aria-readonly="true" class="create-pishfactor-readonly" /></label>
                     <label class="visitor-field"><span>وزن</span><input value="@FormatNumber(form.Vazn)" readonly aria-readonly="true" class="create-pishfactor-readonly" /></label>
                     <label class="visitor-field"><span>حجم</span><input value="@FormatNumber(form.Hajm)" readonly aria-readonly="true" class="create-pishfactor-readonly" /></label>
-                    <label class="visitor-field"><span>تاریخ وصول</span><input @bind="form.VosoolDateText" inputmode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۱/۰۱" disabled="@masterSaved" /></label>
-                    <label class="visitor-field"><span>تخفیف کل</span><input type="number" min="0" step="1" @bind="form.TakhfifKol" disabled="@masterSaved" /></label>
+                    <label class="visitor-field"><span>تاریخ وصول</span><input @bind="form.VosoolDateText" inputmode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۱/۰۱" disabled="@(masterSaved || masterCreated)" /></label>
+                    <label class="visitor-field"><span>تخفیف کل</span><input type="number" min="0" step="1" @bind="form.TakhfifKol" disabled="@(masterSaved || masterCreated)" /></label>
                     <label class="visitor-field"><span>مبلغ کل</span><input value="@FormatNumber(form.MablaghKol)" readonly aria-readonly="true" class="create-pishfactor-readonly" /></label>
                     <label class="visitor-field"><span>عوارض</span><input value="@FormatNumber(form.Avarez)" readonly aria-readonly="true" class="create-pishfactor-readonly" /></label>
                     <label class="visitor-field"><span>مالیات</span><input value="@FormatNumber(form.Maliat)" readonly aria-readonly="true" class="create-pishfactor-readonly" /></label>
-                    <label class="visitor-field"><span>مشتری</span><select @bind="form.MoshtariInfoSN" disabled="@masterSaved"><option value="">انتخاب مشتری</option>@foreach(var x in moshtaris){<option value="@x.Id">@x.Title</option>}</select></label>
-                    <label class="visitor-field"><span>ویزیتور</span><select @bind="form.VisitorSN" disabled="@masterSaved"><option value="">انتخاب ویزیتور</option>@foreach(var x in visitors){<option value="@x.Id">@x.Title</option>}</select></label>
+                    <label class="visitor-field"><span>مشتری</span><select @bind="form.MoshtariInfoSN" disabled="@(masterSaved || masterCreated)"><option value="">انتخاب مشتری</option>@foreach(var x in moshtaris){<option value="@x.Id">@x.Title</option>}</select></label>
+                    <label class="visitor-field"><span>ویزیتور</span><select @bind="form.VisitorSN" disabled="@(masterSaved || masterCreated)"><option value="">انتخاب ویزیتور</option>@foreach(var x in visitors){<option value="@x.Id">@x.Title</option>}</select></label>
                 </div>
-                @if (!masterSaved)
+                @if (!masterSaved && !masterCreated)
                 {
                     <div class="visitor-modal-footer create-pishfactor-footer">
                         <button type="button" class="visitor-button visitor-button-light" @onclick="CloseEditor">انصراف</button>
                         <button type="button" class="visitor-button visitor-button-primary" @onclick="SaveMasterAsync" disabled="@savingMaster">@(savingMaster ? "در حال ثبت سربرگ..." : "ثبت سربرگ و ادامه")</button>
                     </div>
                 }
-                else
+                else if (masterSaved)
                 {
                     <div class="visitor-inline-success" style="margin-top:12px">سربرگ پیش‌فاکتور با موفقیت ثبت شد. شناسه: @savedPishFactorSN</div>
+                }
+                else if (masterCreated)
+                {
+                    <div class="visitor-inline-success" style="margin-top:12px">
+                        سربرگ با موفقیت ثبت شده است؛ شناسه هنوز بازیابی نشده است. برای جلوگیری از ثبت تکراری، دوباره ثبت نکنید.
+                        <button type="button" class="visitor-button visitor-button-light" @onclick="RecoverMasterIdAsync" disabled="@savingMaster">بازیابی شناسه پیش‌فاکتور</button>
+                    </div>
                 }
             </div>
 
@@ -112,7 +119,7 @@
     private readonly List<SavedLine> savedLines = [];
     private CreateForm form = new();
     private LineForm lineForm = new();
-    private bool showEditor, loadingCombos, savingMaster, savingLine, masterSaved;
+    private bool showEditor, loadingCombos, savingMaster, savingLine, masterSaved, masterCreated;
     private decimal savedPishFactorSN;
     private string searchText = "";
     private string? comboError, pageError;
@@ -121,7 +128,7 @@
 
     private void OpenCreate()
     {
-        if (masterSaved) { showEditor = true; return; }
+        if (masterSaved || masterCreated) { showEditor = true; return; }
         form = new CreateForm { SodoorDateText = ToPersianDate(DateTime.Today) };
         lineForm = new LineForm();
         pageError = null;
@@ -187,6 +194,7 @@
             }
 
             var response = await PostAsync(client, CreateEndpoint, dto);
+            masterCreated = true;
             savedPishFactorSN = ReadReturnedDecimal(response);
             if (savedPishFactorSN == 0)
             {
@@ -212,13 +220,57 @@
             }
 
             if (savedPishFactorSN == 0)
-                throw new InvalidOperationException("سربرگ ثبت شده، اما شناسه آن نه در پاسخ ثبت و نه در فهرست پیش‌فاکتورها پیدا نشد. برای جلوگیری از ثبت تکراری، دوباره ثبت نکنید و فهرست پیش‌فاکتورها را بررسی کنید.");
+            {
+                pageError = "سربرگ با موفقیت در سرور ثبت شده است، اما شناسه آن هنوز از پاسخ یا فهرست سرویس قابل بازیابی نیست. ثبت مجدد نکنید؛ دکمه بازیابی شناسه را بزنید.";
+                return;
+            }
 
             form.SodoorDateText = ToPersianDate(sodoorDate);
             masterSaved = true;
             pageError = null;
         }
-        catch (Exception ex) { pageError = "ثبت سربرگ انجام نشد: " + ex.Message; }
+        catch (Exception ex)
+        {
+            pageError = masterCreated
+                ? "ثبت سربرگ در سرور تأیید شده، اما دریافت شناسه آن با خطا مواجه شد: " + ex.Message
+                : "ثبت سربرگ انجام نشد: " + ex.Message;
+        }
+        finally { savingMaster = false; }
+    }
+
+    private async Task RecoverMasterIdAsync()
+    {
+        if (!masterCreated || savedPishFactorSN != 0 || savingMaster) return;
+        pageError = null;
+        savingMaster = true;
+        try
+        {
+            using var client = await ApiClient.CreateAuthorizedClientAsync();
+            var data = await GetJsonAsync(client, AllEndpoint);
+            var customerId = TryDecimal(form.MoshtariInfoSN, out var customer) ? customer : 0m;
+            var visitorId = TryDecimal(form.VisitorSN, out var visitor) ? visitor : 0m;
+            var date = TryParsePersianDate(form.SodoorDateText, out var parsedDate)
+                ? ToPersianDate(parsedDate).Replace("/", "") : "";
+            var matches = ReadArray(data)
+                .Where(item => ReadDecimal(item, "MoshtariInfoSN") == customerId
+                    && ReadDecimal(item, "VisitorSN") == visitorId
+                    && Normalize(ReadText(item, "SodoorDate")).Replace("/", "") == Normalize(date)
+                    && (string.IsNullOrWhiteSpace(form.PishFactorDs)
+                        || ReadText(item, "PishFactorDs").Equals(form.PishFactorDs, StringComparison.OrdinalIgnoreCase)))
+                .Select(item => ReadDecimal(item, "PishFactorSN", "Identifire", "Identifier", "Id", "SN"))
+                .Where(id => id != 0).Distinct().ToList();
+            if (matches.Count == 1)
+            {
+                savedPishFactorSN = matches[0];
+                masterSaved = true;
+                pageError = null;
+            }
+            else if (matches.Count > 1)
+                pageError = "چند پیش‌فاکتور با مشخصات یکسان پیدا شد؛ برای جلوگیری از انتخاب اشتباه، شناسه به‌صورت خودکار انتخاب نشد.";
+            else
+                pageError = "ثبت سربرگ موفق بوده، اما سرویس فهرست هنوز شناسه آن را برنمی‌گرداند. ثبت مجدد نکنید و بعداً دوباره بازیابی شناسه را امتحان کنید.";
+        }
+        catch (Exception ex) { pageError = "سربرگ قبلاً ثبت شده است؛ بازیابی شناسه ناموفق بود: " + ex.Message; }
         finally { savingMaster = false; }
     }
 
@@ -318,6 +370,7 @@
     {
         showEditor = false;
         masterSaved = false;
+        masterCreated = false;
         savedPishFactorSN = 0;
         savedLines.Clear();
         await Task.CompletedTask;
@@ -500,11 +553,24 @@
     private static decimal ReadReturnedDecimal(JsonElement element)
     {
         if (element.ValueKind == JsonValueKind.Number && element.TryGetDecimal(out var number)) return number;
-        if (decimal.TryParse(ReadText(element, "PishFactorSN", "PishFactorHaSN", "Identifire", "Identifier", "InsertedId", "NewId", "id", "value", "sn"), NumberStyles.Any, CultureInfo.InvariantCulture, out number)) return number;
-        foreach (var key in new[] { "data", "result", "value" })
-            if (TryGet(element, key, out var nested))
+        if (element.ValueKind == JsonValueKind.String &&
+            decimal.TryParse(Normalize(element.GetString()), NumberStyles.Any, CultureInfo.InvariantCulture, out number))
+            return number;
+        var keys = new[] { "PishFactorSN", "PishFactorHaSN", "Identifire", "Identifier", "InsertedId", "InsertedID", "NewId", "NewID", "Id", "ID", "SN", "value" };
+        foreach (var key in keys)
+            if (TryGet(element, key, out var value) &&
+                decimal.TryParse(Normalize(value.ToString()), NumberStyles.Any, CultureInfo.InvariantCulture, out number) && number != 0)
+                return number;
+        if (element.ValueKind == JsonValueKind.Object)
+            foreach (var property in element.EnumerateObject())
             {
-                var found = ReadReturnedDecimal(nested);
+                var found = ReadReturnedDecimal(property.Value);
+                if (found != 0) return found;
+            }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var item in element.EnumerateArray())
+            {
+                var found = ReadReturnedDecimal(item);
                 if (found != 0) return found;
             }
         return 0;
