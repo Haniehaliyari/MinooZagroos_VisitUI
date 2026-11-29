@@ -47,7 +47,8 @@
                     @if (showNoePardakhtOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @if (FilterLookup(noePardakhts, noePardakhtSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(noePardakhts, noePardakhtSearch))
+                            @if (FilterLookup(noePardakhts, noePardakhtSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }
+                            @foreach (var item in FilterLookup(noePardakhts, noePardakhtSearch))
                             {
                                 <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoePardakht(item)">@item.Title <small>@item.Code</small></button>
                             }
@@ -64,7 +65,8 @@
                     @if (showNoeTahvilOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @if (FilterLookup(noeTahvil, noeTahvilSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(noeTahvil, noeTahvilSearch))
+                            @if (FilterLookup(noeTahvil, noeTahvilSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }
+                            @foreach (var item in FilterLookup(noeTahvil, noeTahvilSearch))
                             {
                                 <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoeTahvil(item)">@item.Title <small>@item.Code</small></button>
                             }
@@ -77,7 +79,8 @@
                     @if (showMoshtariOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @if (FilterLookup(moshtaris, moshtariSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(moshtaris, moshtariSearch))
+                            @if (FilterLookup(moshtaris, moshtariSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }
+                            @foreach (var item in FilterLookup(moshtaris, moshtariSearch))
                             {
                                 <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectMoshtari(item)">@item.Title <small>@item.Code</small></button>
                             }
@@ -90,7 +93,8 @@
                     @if (showVisitorOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @if (FilterLookup(visitors, visitorSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(visitors, visitorSearch))
+                            @if (FilterLookup(visitors, visitorSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }
+                            @foreach (var item in FilterLookup(visitors, visitorSearch))
                             {
                                 <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectVisitor(item)">@item.Title <small>@item.Code</small></button>
                             }
