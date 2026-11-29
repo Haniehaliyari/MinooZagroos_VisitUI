@@ -1117,3 +1117,41 @@
 .pish-items-footer .visitor-button{min-width:110px}
 @media(max-width:760px){.pish-list-panel{padding:13px}.pish-list-toolbar{align-items:stretch;flex-direction:column}.pish-list-toolbar .visitor-search-wrap{max-width:none}.pish-items-modal{width:100%;max-height:none}.pish-items-summary{padding:14px;gap:8px}.pish-add-line-section,.pish-existing-lines-section{padding:16px}.pish-add-line-grid{grid-template-columns:1fr 1fr}.pish-add-line-action{grid-column:1/-1}.pish-add-line-action .visitor-button{width:100%}}
 @media(max-width:480px){.pish-items-summary{grid-template-columns:1fr}.pish-add-line-grid{grid-template-columns:1fr}.pish-add-line-action{grid-column:auto}.pish-items-modal .visitor-modal-header{padding:17px}}
+
+
+/* Searchable product lookup in the add-item dialog */
+.pish-kala-lookup{position:relative}
+.pish-kala-options{
+    position:absolute;
+    top:calc(100% + 6px);
+    right:0;
+    left:0;
+    z-index:20;
+    max-height:260px;
+    overflow-y:auto;
+    padding:6px;
+    border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));
+    border-radius:11px;
+    background:var(--surface);
+    box-shadow:0 14px 32px rgba(15,30,50,.16);
+}
+.pish-kala-options button{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    width:100%;
+    padding:10px 11px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;
+    font-size:11px;
+    text-align:right;
+    cursor:pointer;
+}
+.pish-kala-options button:hover{background:var(--surface-soft);color:var(--accent)}
+.pish-kala-options button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pish-kala-options button small{flex:0 0 auto;color:var(--muted);font-size:10px;direction:ltr}
+.pish-kala-empty{padding:12px;color:var(--muted);font-size:11px;text-align:center}
