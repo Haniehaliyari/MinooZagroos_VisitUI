@@ -160,9 +160,14 @@
         {
             using var client = await ApiClient.CreateAuthorizedClientAsync();
             // با ارسال نکردن تاریخ، سرویس فقط پیش‌فاکتورهای تاریخ روز را برمی‌گرداند.
-            var masters = await GetJsonAsync(client, ByDateEndpoint);
+            // الگوی دریافت دقیقاً مانند صفحه ایجاد حواله: درخواست مستقیم، بررسی پاسخ و استخراج آرایه.
+            using var response = await client.GetAsync(BuildPishFactorRequestUrl());
+            var json = await response.Content.ReadAsStringAsync();
+            EnsureSuccess(response, json);
+            var rawItems = ReadArray(Extract(json)).ToList();
+            var receivedItems = rawItems.Select(ReadFactor).Where(x => x.PishFactorSN != 0).ToList();
             items.Clear();
-            items.AddRange(ReadArray(masters).Select(ReadFactor).Where(x => x.PishFactorSN != 0));
+            items.AddRange(receivedItems);
             // جزئیات فقط هنگام باز کردن پنجره افزودن کالا دریافت می‌شوند.
             allLines.Clear();
         }
@@ -262,14 +267,22 @@
     private async Task ReloadMasterListAsync()
     {
         using var client = await ApiClient.CreateAuthorizedClientAsync();
-        var payload = await GetJsonAsync(client, ByDateEndpoint);
-        var refreshed = ReadArray(payload).Select(ReadFactor).FirstOrDefault(x => x.PishFactorSN == selectedFactor?.PishFactorSN);
+        using var response = await client.GetAsync(BuildPishFactorRequestUrl());
+        var json = await response.Content.ReadAsStringAsync();
+        EnsureSuccess(response, json);
+        var refreshed = ReadArray(Extract(json)).Select(ReadFactor).FirstOrDefault(x => x.PishFactorSN == selectedFactor?.PishFactorSN);
         if (refreshed is not null)
         {
             var index = items.FindIndex(x => x.PishFactorSN == refreshed.PishFactorSN);
             if (index >= 0) items[index] = refreshed;
             selectedFactor = refreshed;
         }
+    }
+
+    private static string BuildPishFactorRequestUrl()
+    {
+        // dateFrom/dateTo عمداً ارسال نمی‌شوند تا سرویس تاریخ روز را اعمال کند.
+        return ByDateEndpoint;
     }
 
     private static async Task<JsonElement> GetJsonAsync(HttpClient client, string endpoint)
