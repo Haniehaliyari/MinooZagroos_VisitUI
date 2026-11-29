@@ -50,7 +50,7 @@
                             @if (FilterLookup(noePardakhts, noePardakhtSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }
                             @foreach (var item in FilterLookup(noePardakhts, noePardakhtSearch))
                             {
-                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoePardakht(item)">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoePardakht(item)">@FormatLookup(item)</button>
                             }
                         </div>
                     }
@@ -68,7 +68,7 @@
                             @if (FilterLookup(noeTahvil, noeTahvilSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }
                             @foreach (var item in FilterLookup(noeTahvil, noeTahvilSearch))
                             {
-                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoeTahvil(item)">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoeTahvil(item)">@FormatLookup(item)</button>
                             }
                         </div>
                     }
@@ -290,10 +290,13 @@
     private void OnMoshtariSearchChanged(ChangeEventArgs e) { moshtariSearch = e.Value?.ToString() ?? string.Empty; form.MoshtariInfoSN = string.Empty; showMoshtariOptions = true; }
     private void OnVisitorSearchChanged(ChangeEventArgs e) { visitorSearch = e.Value?.ToString() ?? string.Empty; form.VisitorSN = string.Empty; showVisitorOptions = true; }
 
-    private void SelectNoePardakht(LookupItem item) { form.NoePardakhtSN = item.Id.ToString(CultureInfo.InvariantCulture); noePardakhtSearch = item.Title; showNoePardakhtOptions = false; }
-    private void SelectNoeTahvil(LookupItem item) { form.NoeTahvilSN = item.Id.ToString(CultureInfo.InvariantCulture); noeTahvilSearch = item.Title; showNoeTahvilOptions = false; }
+    private void SelectNoePardakht(LookupItem item) { form.NoePardakhtSN = item.Id.ToString(CultureInfo.InvariantCulture); noePardakhtSearch = FormatLookup(item); showNoePardakhtOptions = false; }
+    private void SelectNoeTahvil(LookupItem item) { form.NoeTahvilSN = item.Id.ToString(CultureInfo.InvariantCulture); noeTahvilSearch = FormatLookup(item); showNoeTahvilOptions = false; }
     private void SelectMoshtari(LookupItem item) { form.MoshtariInfoSN = item.Id.ToString(CultureInfo.InvariantCulture); moshtariSearch = item.Title; showMoshtariOptions = false; }
     private void SelectVisitor(LookupItem item) { form.VisitorSN = item.Id.ToString(CultureInfo.InvariantCulture); visitorSearch = item.Title; showVisitorOptions = false; }
+
+    private static string FormatLookup(LookupItem item) =>
+        string.IsNullOrWhiteSpace(item.Code) ? item.Title : $"{item.Code} - {item.Title}";
 
     private static List<LookupItem> FilterLookup(IEnumerable<LookupItem> source, string search)
     {
