@@ -43,7 +43,7 @@
             <div class="visitor-form-grid pish-header-grid">
                 <label class="visitor-field">
                     <span>نوع پرداخت <b>*</b></span>
-                    <input value="@noePardakhtSearch" @bind:event="oninput" @oninput="OnNoePardakhtSearchChanged" placeholder="جستجو با کد یا نام نوع پرداخت..." autocomplete="off" @onfocus="() => showNoePardakhtOptions = true" @onblur="CloseNoePardakhtOptionsAsync" disabled="@loadingCombos" />
+                    <input value="@noePardakhtSearch" @oninput="OnNoePardakhtSearchChanged" placeholder="جستجو با کد یا نام نوع پرداخت..." autocomplete="off" @onfocus="() => showNoePardakhtOptions = true" @onblur="CloseNoePardakhtOptionsAsync" disabled="@loadingCombos" />
                     @if (showNoePardakhtOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
@@ -60,7 +60,7 @@
                 </label>
                 <label class="visitor-field">
                     <span>نوع تحویل <b>*</b></span>
-                    <input value="@noeTahvilSearch" @bind:event="oninput" @oninput="OnNoeTahvilSearchChanged" placeholder="جستجو با کد یا نام نوع تحویل..." autocomplete="off" @onfocus="() => showNoeTahvilOptions = true" @onblur="CloseNoeTahvilOptionsAsync" disabled="@loadingCombos" />
+                    <input value="@noeTahvilSearch" @oninput="OnNoeTahvilSearchChanged" placeholder="جستجو با کد یا نام نوع تحویل..." autocomplete="off" @onfocus="() => showNoeTahvilOptions = true" @onblur="CloseNoeTahvilOptionsAsync" disabled="@loadingCombos" />
                     @if (showNoeTahvilOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
@@ -73,7 +73,7 @@
                 </label>
                 <label class="visitor-field">
                     <span>مشتری <b>*</b></span>
-                    <input value="@moshtariSearch" @bind:event="oninput" @oninput="OnMoshtariSearchChanged" placeholder="جستجو با کد یا نام مشتری..." autocomplete="off" @onfocus="() => showMoshtariOptions = true" @onblur="CloseMoshtariOptionsAsync" disabled="@loadingCombos" />
+                    <input value="@moshtariSearch" @oninput="OnMoshtariSearchChanged" placeholder="جستجو با کد یا نام مشتری..." autocomplete="off" @onfocus="() => showMoshtariOptions = true" @onblur="CloseMoshtariOptionsAsync" disabled="@loadingCombos" />
                     @if (showMoshtariOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
@@ -86,7 +86,7 @@
                 </label>
                 <label class="visitor-field">
                     <span>ویزیتور <b>*</b></span>
-                    <input value="@visitorSearch" @bind:event="oninput" @oninput="OnVisitorSearchChanged" placeholder="جستجو با کد یا نام ویزیتور..." autocomplete="off" @onfocus="() => showVisitorOptions = true" @onblur="CloseVisitorOptionsAsync" disabled="@loadingCombos" />
+                    <input value="@visitorSearch" @oninput="OnVisitorSearchChanged" placeholder="جستجو با کد یا نام ویزیتور..." autocomplete="off" @onfocus="() => showVisitorOptions = true" @onblur="CloseVisitorOptionsAsync" disabled="@loadingCombos" />
                     @if (showVisitorOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
