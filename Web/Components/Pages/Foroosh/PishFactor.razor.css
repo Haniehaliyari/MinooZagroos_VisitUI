@@ -1074,3 +1074,46 @@
     vertical-align:middle;
     cursor:pointer;
 }
+
+
+/* بازطراحی فهرست و پنجره افزودن اقلام پیش‌فاکتور */
+.pish-list-panel{padding:20px}
+.pish-list-toolbar{gap:14px}
+.pish-list-table-wrap{overflow-x:auto}
+.pish-list-table{min-width:1120px}
+.pish-list-table th,.pish-list-table td{text-align:center;vertical-align:middle}
+.pish-number-cell{font-weight:850;font-variant-numeric:tabular-nums}
+.pish-status{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid;border-radius:20px;font-size:10px;font-weight:850;white-space:nowrap}
+.pish-status i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pish-status.temporary{color:#986515;background:#fff8e8;border-color:#f1dfb6}
+.pish-status.final{color:#187443;background:#eaf8ef;border-color:#c5e8d0}
+.pish-status.sent{color:#2866a8;background:#edf5ff;border-color:#cbdff7}
+.pish-status.other{color:var(--muted);background:var(--surface-soft);border-color:var(--line)}
+.pish-add-product-button{min-height:34px;padding:0 10px;font-size:10px;white-space:nowrap}
+.pish-add-product-button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pish-items-modal{width:min(96vw,1180px);max-width:1180px;max-height:92vh;overflow-y:auto}
+.pish-items-modal .visitor-modal-header{padding:21px 27px}
+.pish-items-error{margin:15px 24px 0}
+.pish-items-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:17px 25px;background:color-mix(in srgb,var(--surface-soft) 42%,var(--surface));border-bottom:1px solid var(--line)}
+.pish-items-summary>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pish-items-summary small{color:var(--muted);font-size:9px}
+.pish-items-summary strong{overflow:hidden;color:var(--text);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.pish-add-line-section{padding:20px 25px 22px;border-bottom:1px solid var(--line)}
+.pish-add-line-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(130px,.7fr) auto;align-items:end;gap:15px}
+.pish-add-line-grid .visitor-field{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--text);font-size:11px;font-weight:750}
+.pish-add-line-grid .visitor-field span b{color:#c43d3d}
+.pish-add-line-grid input,.pish-add-line-grid select{box-sizing:border-box;width:100%;height:45px;min-width:0;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.pish-add-line-grid input:focus,.pish-add-line-grid select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+.pish-add-line-action{display:flex;align-items:flex-end}
+.pish-add-line-action .visitor-button{height:45px;white-space:nowrap}
+.pish-existing-lines-section{padding:20px 25px}
+.pish-existing-lines-section .pish-section-title{align-items:center}
+.pish-lines-count{padding:6px 10px;border-radius:20px;background:var(--surface-soft);color:var(--muted);font-size:10px;white-space:nowrap}
+.pish-items-table-wrap{max-height:340px;overflow:auto}
+.pish-items-table{min-width:900px}
+.pish-items-table th,.pish-items-table td{text-align:center}
+.pish-no-lines{min-height:150px}
+.pish-items-footer{justify-content:flex-end;padding:15px 25px}
+.pish-items-footer .visitor-button{min-width:110px}
+@media(max-width:760px){.pish-list-panel{padding:13px}.pish-list-toolbar{align-items:stretch;flex-direction:column}.pish-list-toolbar .visitor-search-wrap{max-width:none}.pish-items-modal{width:100%;max-height:none}.pish-items-summary{padding:14px;gap:8px}.pish-add-line-section,.pish-existing-lines-section{padding:16px}.pish-add-line-grid{grid-template-columns:1fr 1fr}.pish-add-line-action{grid-column:1/-1}.pish-add-line-action .visitor-button{width:100%}}
+@media(max-width:480px){.pish-items-summary{grid-template-columns:1fr}.pish-add-line-grid{grid-template-columns:1fr}.pish-add-line-action{grid-column:auto}.pish-items-modal .visitor-modal-header{padding:17px}}
