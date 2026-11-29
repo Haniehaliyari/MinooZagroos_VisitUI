@@ -163,9 +163,10 @@
             noeTahvil.Clear();
             noeTahvil.AddRange(new[]
             {
-                new LookupItem { Id = 0, Title = "تحویل در مقابل کد پرداخت", Code = "0" },
-                new LookupItem { Id = 1, Title = "تحویل در مقابل رسید", Code = "1" },
-                new LookupItem { Id = 2, Title = "حمل مستقیم", Code = "2" }
+                // NoeTahvilSN شناسه واقعی رکورد مرجع است؛ NoeTahvilNo فقط کد نمایشی گزینه است.
+                new LookupItem { Id = 1.101m, Title = "تحویل در مقابل کد پرداخت", Code = "0" },
+                new LookupItem { Id = 2.101m, Title = "تحویل در مقابل رسید", Code = "1" },
+                new LookupItem { Id = 3.101m, Title = "حمل مستقیم", Code = "2" }
             });
 
             var definitions = new[]
@@ -201,7 +202,7 @@
         pageError = null;
         if (!TryDecimal(form.NoePardakhtSN, out var payment) || payment == 0)
         { pageError = "نوع پرداخت را انتخاب کنید."; return; }
-        if (!TryDecimal(form.NoeTahvilSN, out var delivery) || delivery < 0 || delivery > 2)
+        if (!TryDecimal(form.NoeTahvilSN, out var delivery) || !noeTahvil.Any(x => x.Id == delivery))
         { pageError = "نوع تحویل را انتخاب کنید."; return; }
         if (!TryDecimal(form.MoshtariInfoSN, out var customer) || customer == 0)
         { pageError = "مشتری را انتخاب کنید."; return; }
