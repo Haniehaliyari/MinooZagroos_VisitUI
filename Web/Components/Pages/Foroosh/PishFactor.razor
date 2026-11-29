@@ -421,8 +421,8 @@
     }
     private static string Show(string? value, string fallback = "—") => string.IsNullOrWhiteSpace(value) ? fallback : value;
     private static string FormatNumber(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("fa-IR"));
-    private static string StatusText(byte status) => status switch { 4 => "موقت", 8 => "قطعی", 10 => "ارسال‌شده", _ => $"وضعیت {status}" };
-    private static string StatusClass(byte status) => status switch { 4 => "temporary", 8 => "final", 10 => "sent", _ => "other" };
+    private static string StatusText(byte status) => status switch { 1 => "موقت", 2 => "نهایی", _ => $"وضعیت {status}" };
+    private static string StatusClass(byte status) => status switch { 1 => "temporary", 2 => "final", _ => "other" };
     private static string DisplayPersianDate(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return "—";
