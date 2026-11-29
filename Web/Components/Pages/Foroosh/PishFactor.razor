@@ -106,11 +106,11 @@
                 {
                     <div class="visitor-lines-wrap pish-items-table-wrap">
                         <table class="visitor-lines pish-items-table">
-                            <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>نرخ واحد</th><th>درصد تخفیف</th><th>مبلغ تخفیف</th><th>مالیات</th><th>عوارض</th><th>جایزه</th></tr></thead>
+                            <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>نرخ واحد</th><th>درصد تخفیف</th><th>مبلغ تخفیف</th><th>مالیات</th><th>عوارض</th><th>وزن</th><th>حجم</th><th>کارتن</th><th>جایزه</th></tr></thead>
                             <tbody>
                             @foreach (var line in SelectedLines)
                             {
-                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td>@FormatNumber(line.Avarez)</td><td>@(line.IsJayeze ? "بله" : "خیر")</td></tr>
+                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td>@FormatNumber(line.Avarez)</td><td>@FormatNumber(line.Vazn)</td><td>@FormatNumber(line.Hajm)</td><td>@FormatNumber(line.Karton)</td><td>@(line.IsJayeze ? "بله" : "خیر")</td></tr>
                             }
                             </tbody>
                         </table>
@@ -233,7 +233,7 @@
             if (detailSN == 0)
                 throw new InvalidOperationException("قلم کالا ثبت شد، اما شناسه ردیف از پاسخ سرویس دریافت نشد؛ محاسبات انجام نشد.");
 
-            var date = Normalize(selectedFactor.SodoorDate).Replace("/", "");
+            var date = ToCalculateDate(selectedFactor.SodoorDate);
             var calculateUrl = $"{CalculateHaEndpoint}?PishFactorHaSN={detailSN.ToString(CultureInfo.InvariantCulture)}"
                 + $"&KalaSN={newLineKalaSN.ToString(CultureInfo.InvariantCulture)}"
                 + $"&VahedeTejariSN={VahedeTejariSN.ToString(CultureInfo.InvariantCulture)}"
@@ -315,6 +315,9 @@
         MablagheTakhfif = ReadNullableDecimal(x, "MablagheTakhfif") ?? 0,
         Maliat = ReadNullableDecimal(x, "Maliat") ?? 0,
         Avarez = ReadNullableDecimal(x, "Avarez") ?? 0,
+        Vazn = ReadNullableDecimal(x, "Vazn") ?? 0,
+        Hajm = ReadNullableDecimal(x, "Hajm") ?? 0,
+        Karton = ReadNullableDecimal(x, "Karton") ?? 0,
         IsJayeze = ReadBoolean(x, "IsJayeze")
     };
 
@@ -348,6 +351,30 @@
         if (parts.Length == 3 && int.TryParse(parts[0], out var year) && int.TryParse(parts[1], out var month) && int.TryParse(parts[2], out var day))
             return $"{year:0000}/{month:00}/{day:00}";
         return value;
+    }
+    private static string ToCalculateDate(string? value)
+    {
+        var normalized = Normalize(value).Trim();
+        if (normalized.Length == 8 && normalized.All(char.IsDigit)) return normalized;
+        if ((normalized.Contains('T') || normalized.Contains(':')) &&
+            DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var dateTime))
+        {
+            var calendar = new PersianCalendar();
+            return $"{calendar.GetYear(dateTime):0000}{calendar.GetMonth(dateTime):00}{calendar.GetDayOfMonth(dateTime):00}";
+        }
+        var parts = normalized.Split('/', '-', '.');
+        if (parts.Length == 3 && int.TryParse(parts[0], out var year) &&
+            int.TryParse(parts[1], out var month) && int.TryParse(parts[2], out var day))
+        {
+            if (year > 1700)
+            {
+                var calendar = new PersianCalendar();
+                var parsed = new DateTime(year, month, day);
+                return $"{calendar.GetYear(parsed):0000}{calendar.GetMonth(parsed):00}{calendar.GetDayOfMonth(parsed):00}";
+            }
+            return $"{year:0000}{month:00}{day:00}";
+        }
+        return normalized.Replace("/", "").Replace("-", "");
     }
     private static bool Contains(string? value, string query) => Normalize(value).Contains(Normalize(query), StringComparison.OrdinalIgnoreCase);
     private static string Normalize(string? value) => (value ?? "").Trim().Replace('۰','0').Replace('۱','1').Replace('۲','2').Replace('۳','3').Replace('۴','4').Replace('۵','5').Replace('۶','6').Replace('۷','7').Replace('۸','8').Replace('۹','9');
@@ -466,6 +493,9 @@
         public decimal MablagheTakhfif { get; set; }
         public decimal Maliat { get; set; }
         public decimal Avarez { get; set; }
+        public decimal Vazn { get; set; }
+        public decimal Hajm { get; set; }
+        public decimal Karton { get; set; }
         public bool IsJayeze { get; set; }
     }
 }
