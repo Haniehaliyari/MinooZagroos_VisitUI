@@ -24,10 +24,7 @@
     </header>
 
     <section class="visitor-panel pish-header-panel">
-        <div class="pish-page-section-heading">
-            <div><span class="pish-section-kicker">مرحله اول</span><h2>مشخصات سربرگ</h2><p>فیلدهای ستاره‌دار الزامی هستند.</p></div>
-            <span class="pish-draft-chip"><i></i> وضعیت پس از ثبت: موقت</span>
-        </div>
+        
 
         @if (!string.IsNullOrWhiteSpace(comboError))
         {
@@ -46,7 +43,16 @@
             <div class="visitor-form-grid pish-header-grid">
                 <label class="visitor-field">
                     <span>نوع پرداخت <b>*</b></span>
-                    <select @bind="form.NoePardakhtSN"><option value="">انتخاب نوع پرداخت</option>@foreach (var item in noePardakhts) { <option value="@item.Id">@item.Title</option> }</select>
+                    <input value="@noePardakhtSearch" @oninput="e => { noePardakhtSearch = e.Value?.ToString() ?? ""; form.NoePardakhtSN = ""; }" placeholder="جستجوی کد یا نام نوع پرداخت" autocomplete="off" />
+                    @if (!string.IsNullOrWhiteSpace(noePardakhtSearch))
+                    {
+                        <div class="pish-combo-options">
+                            @foreach (var item in FilterLookup(noePardakhts, noePardakhtSearch))
+                            {
+                                <button type="button" @onclick="() => { form.NoePardakhtSN = item.Id.ToString(CultureInfo.InvariantCulture); noePardakhtSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                            }
+                        </div>
+                    }
                 </label>
                 <label class="visitor-field">
                     <span>شرح پیش‌فاکتور</span>
@@ -54,15 +60,42 @@
                 </label>
                 <label class="visitor-field">
                     <span>نوع تحویل <b>*</b></span>
-                    <select @bind="form.NoeTahvilSN"><option value="">انتخاب نوع تحویل</option>@foreach (var item in noeTahvil) { <option value="@item.Id">@item.Title</option> }</select>
+                    <input value="@noeTahvilSearch" @oninput="e => { noeTahvilSearch = e.Value?.ToString() ?? ""; form.NoeTahvilSN = ""; }" placeholder="جستجوی کد یا نام نوع تحویل" autocomplete="off" />
+                    @if (!string.IsNullOrWhiteSpace(noeTahvilSearch))
+                    {
+                        <div class="pish-combo-options">
+                            @foreach (var item in FilterLookup(noeTahvil, noeTahvilSearch))
+                            {
+                                <button type="button" @onclick="() => { form.NoeTahvilSN = item.Id.ToString(CultureInfo.InvariantCulture); noeTahvilSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                            }
+                        </div>
+                    }
                 </label>
                 <label class="visitor-field">
                     <span>مشتری <b>*</b></span>
-                    <select @bind="form.MoshtariInfoSN"><option value="">انتخاب مشتری</option>@foreach (var item in moshtaris) { <option value="@item.Id">@item.Title</option> }</select>
+                    <input value="@moshtariSearch" @oninput="e => { moshtariSearch = e.Value?.ToString() ?? ""; form.MoshtariInfoSN = ""; }" placeholder="جستجوی کد یا نام مشتری" autocomplete="off" />
+                    @if (!string.IsNullOrWhiteSpace(moshtariSearch))
+                    {
+                        <div class="pish-combo-options">
+                            @foreach (var item in FilterLookup(moshtaris, moshtariSearch))
+                            {
+                                <button type="button" @onclick="() => { form.MoshtariInfoSN = item.Id.ToString(CultureInfo.InvariantCulture); moshtariSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                            }
+                        </div>
+                    }
                 </label>
                 <label class="visitor-field">
                     <span>ویزیتور <b>*</b></span>
-                    <select @bind="form.VisitorSN"><option value="">انتخاب ویزیتور</option>@foreach (var item in visitors) { <option value="@item.Id">@item.Title</option> }</select>
+                    <input value="@visitorSearch" @oninput="e => { visitorSearch = e.Value?.ToString() ?? ""; form.VisitorSN = ""; }" placeholder="جستجوی کد یا نام ویزیتور" autocomplete="off" />
+                    @if (!string.IsNullOrWhiteSpace(visitorSearch))
+                    {
+                        <div class="pish-combo-options">
+                            @foreach (var item in FilterLookup(visitors, visitorSearch))
+                            {
+                                <button type="button" @onclick="() => { form.VisitorSN = item.Id.ToString(CultureInfo.InvariantCulture); visitorSearch = item.Title; }">@item.Title <small>@item.Code</small></button>
+                            }
+                        </div>
+                    }
                 </label>
                 <label class="visitor-field">
                     <span>مدت وصول (روز) <b>*</b></span>
@@ -72,9 +105,9 @@
             </div>
             <div class="pish-header-footer">
                 <button type="button" class="visitor-button visitor-button-light" @onclick="GoToList">انصراف و بازگشت</button>
-                <button type="button" class="visitor-button visitor-button-primary pish-submit-button" @onclick="SaveMasterAsync" disabled="@saving">
-                    @if (saving) { <span class="visitor-spinner pish-button-spinner"></span><span>در حال ثبت...</span> }
-                    else { <svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg><span>ثبت پیش‌فاکتور</span> }
+                <button type="button" class="visitor-button visitor-button-primary pish-submit-button pish-submit-icon-only" @onclick="SaveMasterAsync" disabled="@saving" aria-label="ثبت پیش‌فاکتور" title="ثبت پیش‌فاکتور">
+                    @if (saving) { <span class="visitor-spinner pish-button-spinner"></span> }
+                    else { <svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg> }
                 </button>
             </div>
         }
@@ -100,6 +133,7 @@
     private HeaderForm form = new();
     private bool loadingCombos, saving, showSuccess;
     private string? comboError, pageError;
+    private string noePardakhtSearch = "", noeTahvilSearch = "", moshtariSearch = "", visitorSearch = "";
 
     protected override Task OnInitializedAsync() => LoadCombosAsync();
 
@@ -203,6 +237,7 @@
     private static LookupItem ReadLookup(JsonElement element)
     {
         var id = ReadDecimal(element, "Id", "ID", "SN", "Value", "Key", "NoePardakhtSN", "NoeTahvilSN", "MoshtariInfoSN", "VisitorSN");
+        var code = ReadText(element, "Code", "No", "Number", "KalaNo", "VisitorNo", "MoshtariNo", "NoePardakhtNo", "NoeTahvilNo");
         var title = ReadText(element, "Title", "Text", "Label", "Name", "DS", "Ds", "DisplayName", "FullName",
             "NoePardakhtDs", "NoePardakhtDS", "NoePardakhtName", "NoePardakhtTitle",
             "NoeTahvilDs", "NoeTahvilDS", "NoeTahvilName", "NoeTahvilTitle",
@@ -219,7 +254,16 @@
                 if (id != 0 && !string.IsNullOrWhiteSpace(title)) break;
             }
         }
-        return new LookupItem { Id = id, Title = title };
+        return new LookupItem { Id = id, Title = title, Code = code };
+    }
+
+    private static IEnumerable<LookupItem> FilterLookup(IEnumerable<LookupItem> source, string search)
+    {
+        var term = Normalize(search);
+        return source.Where(x => x.Title.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+            || x.Code.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+            || x.Id.ToString(CultureInfo.InvariantCulture).Contains(term, StringComparison.OrdinalIgnoreCase))
+            .Take(40);
     }
 
     private static JsonElement Extract(string json)
@@ -302,7 +346,7 @@
             throw new InvalidOperationException(error.GetString()!);
     }
 
-    private sealed class LookupItem { public decimal Id { get; set; } public string Title { get; set; } = ""; }
+    private sealed class LookupItem { public decimal Id { get; set; } public string Title { get; set; } = ""; public string Code { get; set; } = ""; }
     private sealed class HeaderForm
     {
         public string NoePardakhtSN { get; set; } = "";
