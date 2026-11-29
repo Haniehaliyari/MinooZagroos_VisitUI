@@ -154,10 +154,10 @@
             noePardakhts.Clear();
             noePardakhts.AddRange(new[]
             {
-                new LookupItem { Id = 1, Title = "چک", Code = "1" },
-                new LookupItem { Id = 2, Title = "نقد", Code = "2" },
-                new LookupItem { Id = 3, Title = "بر حسب قرارداد", Code = "3" },
-                new LookupItem { Id = 4, Title = "چک نقد", Code = "4" }
+                new LookupItem { Id = 1.000m, Title = "چک", Code = "1" },
+                new LookupItem { Id = 2.000m, Title = "نقد", Code = "2" },
+                new LookupItem { Id = 3.000m, Title = "بر حسب قرارداد", Code = "3" },
+                new LookupItem { Id = 4.000m, Title = "چک نقد", Code = "4" }
             });
 
             noeTahvil.Clear();
@@ -200,7 +200,7 @@
     private async Task SaveMasterAsync()
     {
         pageError = null;
-        if (!TryDecimal(form.NoePardakhtSN, out var payment) || payment == 0)
+        if (!TryDecimal(form.NoePardakhtSN, out var payment) || !noePardakhts.Any(x => x.Id == payment))
         { pageError = "نوع پرداخت را انتخاب کنید."; return; }
         if (!TryDecimal(form.NoeTahvilSN, out var delivery) || !noeTahvil.Any(x => x.Id == delivery))
         { pageError = "نوع تحویل را انتخاب کنید."; return; }
