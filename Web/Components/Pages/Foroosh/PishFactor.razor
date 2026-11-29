@@ -89,7 +89,22 @@
             <div class="pish-form-section pish-add-line-section">
                 <div class="visitor-form-section-title">انتخاب کالا و تعداد</div>
                 <div class="pish-add-line-grid">
-                    <label class="visitor-field"><span>کالا <b>*</b></span><select @bind="newLineKalaSN" disabled="@addingLine"><option value="0">انتخاب کالا</option>@foreach (var kala in kalas) { <option value="@kala.Id">@kala.Title</option> }</select></label>
+                    <label class="visitor-field pish-kala-lookup"><span>کالا <b>*</b></span>
+                        <input value="@newLineKalaSearch" @oninput="OnKalaSearchChanged" @onfocus="() => showKalaOptions = true" @onblur="CloseKalaOptionsAsync" placeholder="جستجو با کد یا نام کالا..." autocomplete="off" disabled="@addingLine" />
+                        @if (showKalaOptions && !addingLine)
+                        {
+                            <div class="pish-kala-options">
+                                @if (FilterKalas(newLineKalaSearch).Count == 0) { <div class="pish-kala-empty">کالایی با این کد یا نام پیدا نشد.</div> }
+                                @foreach (var kala in FilterKalas(newLineKalaSearch))
+                                {
+                                    <button type="button" @key="kala.Id" @onmousedown:preventDefault @onclick="() => SelectKala(kala)">
+                                        <span>@kala.Title</span>
+                                        @if (!string.IsNullOrWhiteSpace(kala.Code)) { <small>@kala.Code</small> }
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </label>
                     <label class="visitor-field"><span>تعداد <b>*</b></span><input type="number" min="0.001" step="0.001" @bind="newLineTedad" disabled="@addingLine" /></label>
                     <div class="pish-add-line-action"><button type="button" class="visitor-button visitor-button-primary" @onclick="AddLineAsync" disabled="@addingLine || loadingCombos">@(addingLine ? "در حال ثبت و محاسبه..." : "ثبت کالا و محاسبه")</button></div>
                 </div>
@@ -138,6 +153,8 @@
     private string? loadError, comboError, addLineError;
     private Factor? selectedFactor;
     private decimal newLineKalaSN;
+    private string newLineKalaSearch = "";
+    private bool showKalaOptions;
     private decimal newLineTedad = 1;
 
     private List<Factor> Filtered => items.Where(x => string.IsNullOrWhiteSpace(searchText) ||
@@ -195,6 +212,8 @@
     {
         selectedFactor = factor;
         newLineKalaSN = 0;
+        newLineKalaSearch = "";
+        showKalaOptions = false;
         newLineTedad = 1;
         addLineError = null;
         showItemsModal = true;
@@ -248,6 +267,8 @@
             EnsureSuccess(calculateResponse, calculateJson);
 
             newLineKalaSN = 0;
+            newLineKalaSearch = "";
+            showKalaOptions = false;
             newLineTedad = 1;
             await ReloadLinesAsync();
             await ReloadMasterListAsync();
@@ -321,7 +342,7 @@
         PishFactorHaSN = ReadDecimal(x, "PishFactorHaSN"),
         PishFactorSN = ReadDecimal(x, "PishFactorSN"),
         KalaSN = ReadDecimal(x, "KalaSN"),
-        KalaTitle = ReadText(x, "KalaDs", "KalaDS", "KalaName", "KalaTitle"),
+        KalaTitle = ReadText(x, "KalaNo", "KalaName", "KalaDs", "KalaDS", "KalaTitle"),
         Tedad = ReadDecimal(x, "Tedad"),
         NerkheVahed = ReadNullableDecimal(x, "NerkheVahed") ?? 0,
         DarsadeTakhfif = ReadNullableDecimal(x, "DarsadeTakhfif") ?? 0,
@@ -337,7 +358,9 @@
     private Lookup ReadLookup(JsonElement x)
     {
         var id = ReadDecimal(x, "Id", "ID", "SN", "Value", "Key", "KalaSN");
-        var title = ReadText(x, "Title", "Text", "Label", "Name", "DS", "Ds", "DisplayName", "KalaDs", "KalaDS", "KalaName", "KalaTitle");
+        var title = ReadText(x, "Title", "Text", "Label", "Name", "DS", "Ds", "DisplayName",
+            "KalaName", "KalaDs", "KalaDS", "KalaTitle");
+        var code = ReadText(x, "Code", "KalaNo", "KalaCode", "No", "ItemCode");
         if ((id == 0 || string.IsNullOrWhiteSpace(title)) && x.ValueKind == JsonValueKind.Object)
             foreach (var property in x.EnumerateObject())
                 if (property.Value.ValueKind == JsonValueKind.Object)
@@ -345,12 +368,57 @@
                     var nested = ReadLookup(property.Value);
                     if (id == 0) id = nested.Id;
                     if (string.IsNullOrWhiteSpace(title)) title = nested.Title;
+                    if (string.IsNullOrWhiteSpace(code)) code = nested.Code;
                     if (id != 0 && !string.IsNullOrWhiteSpace(title)) break;
                 }
-        return new Lookup { Id = id, Title = title };
+        return new Lookup { Id = id, Title = title, Code = code };
     }
 
-    private string KalaTitle(decimal id) => kalas.FirstOrDefault(x => x.Id == id)?.Title ?? id.ToString(CultureInfo.InvariantCulture);
+    private string KalaTitle(decimal id) => kalas.FirstOrDefault(x => x.Id == id) is { } kala
+        ? DisplayKala(kala)
+        : id.ToString(CultureInfo.InvariantCulture);
+
+    private async Task CloseKalaOptionsAsync()
+    {
+        await Task.Delay(200);
+        showKalaOptions = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void OnKalaSearchChanged(ChangeEventArgs e)
+    {
+        newLineKalaSearch = e.Value?.ToString() ?? string.Empty;
+        newLineKalaSN = 0;
+        showKalaOptions = true;
+    }
+
+    private void SelectKala(Lookup kala)
+    {
+        newLineKalaSN = kala.Id;
+        newLineKalaSearch = DisplayKala(kala);
+        showKalaOptions = false;
+    }
+
+    private List<Lookup> FilterKalas(string search)
+    {
+        var term = Normalize(search);
+        if (string.IsNullOrWhiteSpace(term)) return kalas.ToList();
+        return kalas.Where(x =>
+                Contains(x.Title, term) ||
+                Contains(x.Code, term) ||
+                Contains(DisplayKala(x), term) ||
+                Contains(x.Id.ToString(CultureInfo.InvariantCulture), term))
+            .Take(50)
+            .ToList();
+    }
+
+    private static string DisplayKala(Lookup kala)
+    {
+        if (string.IsNullOrWhiteSpace(kala.Code) ||
+            kala.Title.Contains(kala.Code, StringComparison.OrdinalIgnoreCase))
+            return kala.Title;
+        return $"{kala.Title} - {kala.Code}";
+    }
     private static string Show(string? value, string fallback = "—") => string.IsNullOrWhiteSpace(value) ? fallback : value;
     private static string FormatNumber(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("fa-IR"));
     private static string StatusText(byte status) => status switch { 4 => "موقت", 8 => "قطعی", 10 => "ارسال‌شده", _ => $"وضعیت {status}" };
@@ -479,7 +547,12 @@
             throw new InvalidOperationException(error.GetString()!);
     }
 
-    private sealed class Lookup { public decimal Id { get; set; } public string Title { get; set; } = ""; }
+    private sealed class Lookup
+    {
+        public decimal Id { get; set; }
+        public string Title { get; set; } = "";
+        public string Code { get; set; } = "";
+    }
     private sealed class Factor
     {
         public decimal PishFactorSN { get; set; }
