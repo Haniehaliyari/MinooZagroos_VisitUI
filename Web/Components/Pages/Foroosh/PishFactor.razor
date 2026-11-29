@@ -58,7 +58,7 @@
                             <td>@factor.VosoolTime روز</td>
                             <td>@factor.MablaghKol?.ToString("N0")</td>
                             <td><span class="pish-status @StatusClass(factor.Status)"><i></i>@StatusText(factor.Status)</span></td>
-                            <td><button type="button" class="visitor-button visitor-button-primary pish-add-product-button" @onclick="()=>OpenAddItemsAsync(factor)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>افزودن کالا</button></td>
+                            <td><div class="pish-row-actions"><button type="button" class="visitor-button visitor-button-primary pish-add-product-button" @onclick="()=>OpenAddItemsAsync(factor)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>افزودن کالا</button><button type="button" class="visitor-button visitor-button-light pish-delete-button" @onclick="() => DeleteFactorAsync(factor)" disabled="@deletingFactor">@(deletingFactor ? "در حال حذف..." : "حذف پیش‌فاکتور")</button></div></td>
                         </tr>
                     }
                     </tbody>
@@ -129,11 +129,11 @@
                 {
                     <div class="visitor-lines-wrap pish-items-table-wrap">
                         <table class="visitor-lines pish-items-table">
-                            <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>نرخ واحد</th><th>درصد تخفیف</th><th>مبلغ تخفیف</th><th>مالیات</th><th>عوارض</th><th>وزن</th><th>حجم</th><th>کارتن</th><th>جایزه</th></tr></thead>
+                            <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>نرخ واحد</th><th>درصد تخفیف</th><th>مبلغ تخفیف</th><th>مالیات</th><th>عوارض</th><th>وزن</th><th>حجم</th><th>کارتن</th><th>جایزه</th><th>عملیات</th></tr></thead>
                             <tbody>
                             @foreach (var line in SelectedLines)
                             {
-                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td>@FormatNumber(line.Avarez)</td><td>@FormatNumber(line.Vazn)</td><td>@FormatNumber(line.Hajm)</td><td>@FormatNumber(line.Karton)</td><td>@(line.IsJayeze ? "بله" : "خیر")</td></tr>
+                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td>@FormatNumber(line.Avarez)</td><td>@FormatNumber(line.Vazn)</td><td>@FormatNumber(line.Hajm)</td><td>@FormatNumber(line.Karton)</td><td>@(line.IsJayeze ? "بله" : "خیر")</td><td><button type="button" class="visitor-button visitor-button-light pish-delete-button" @onclick="() => DeleteLineAsync(line)" disabled="@(deletingLineSN.HasValue)">@(deletingLineSN == line.PishFactorHaSN ? "در حال حذف..." : "حذف")</button></td></tr>
                             }
                             </tbody>
                         </table>
@@ -151,12 +151,15 @@
     private const string AllHaEndpoint = "api/v1/PishFactor/GetAllPishFactorHa";
     private const string CreateHaEndpoint = "api/v1/PishFactor/CreatePishFactorHa";
     private const string CalculateHaEndpoint = "api/v1/PishFactor/CalculatePishFactorHa";
+    private const string DeleteHaEndpoint = "api/v1/PishFactor/DeletePishFactorHa";
+    private const string DeleteFactorEndpoint = "api/v1/PishFactor/DeletePishFactor";
     private const decimal VahedeTejariSN = 230034.935m;
 
     private readonly List<Factor> items = [];
     private readonly List<FactorLine> allLines = [];
     private readonly List<Lookup> kalas = [];
-    private bool loading, loadingCombos, showItemsModal, addingLine;
+    private bool loading, loadingCombos, showItemsModal, addingLine, deletingFactor;
+    private decimal? deletingLineSN;
     private string searchText = "";
     private string? loadError, comboError, addLineError;
     private Factor? selectedFactor;
@@ -300,6 +303,64 @@
         }
         catch (Exception ex) { addLineError = "ثبت یا محاسبه کالا با خطا مواجه شد: " + ex.Message; }
         finally { addingLine = false; }
+    }
+
+    private async Task DeleteLineAsync(FactorLine line)
+    {
+        if (deletingLineSN.HasValue) return;
+
+        addLineError = null;
+        deletingLineSN = line.PishFactorHaSN;
+        try
+        {
+            using var client = await ApiClient.CreateAuthorizedClientAsync();
+            await PostAsync(client,
+                $"{DeleteHaEndpoint}?PishFactorHaSN={line.PishFactorHaSN.ToString(CultureInfo.InvariantCulture)}",
+                new { });
+
+            await ReloadLinesAsync();
+            await ReloadMasterListAsync();
+        }
+        catch (Exception ex)
+        {
+            addLineError = "حذف کالا ناموفق بود: " + ex.Message;
+        }
+        finally
+        {
+            deletingLineSN = null;
+        }
+    }
+
+    private async Task DeleteFactorAsync(Factor factor)
+    {
+        if (deletingFactor) return;
+
+        loadError = null;
+        deletingFactor = true;
+        try
+        {
+            using var client = await ApiClient.CreateAuthorizedClientAsync();
+            await PostAsync(client,
+                $"{DeleteFactorEndpoint}?PishFactorSN={factor.PishFactorSN.ToString(CultureInfo.InvariantCulture)}",
+                new { });
+
+            items.RemoveAll(x => x.PishFactorSN == factor.PishFactorSN);
+            allLines.RemoveAll(x => x.PishFactorSN == factor.PishFactorSN);
+
+            if (selectedFactor?.PishFactorSN == factor.PishFactorSN)
+            {
+                showItemsModal = false;
+                selectedFactor = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            loadError = "حذف پیش‌فاکتور ناموفق بود: " + ex.Message;
+        }
+        finally
+        {
+            deletingFactor = false;
+        }
     }
 
     private async Task ReloadLinesAsync()
