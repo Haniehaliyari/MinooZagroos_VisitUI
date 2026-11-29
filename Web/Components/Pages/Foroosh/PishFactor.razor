@@ -124,7 +124,7 @@
 }
 
 @code {
-    private const string AllEndpoint = "api/v1/PishFactor/GetAllPishFactor";
+    private const string ByDateEndpoint = "api/v1/PishFactor/GetPishFactorByDate";
     private const string AllHaEndpoint = "api/v1/PishFactor/GetAllPishFactorHa";
     private const string CreateHaEndpoint = "api/v1/PishFactor/CreatePishFactorHa";
     private const string CalculateHaEndpoint = "api/v1/PishFactor/CalculatePishFactorHa";
@@ -159,12 +159,12 @@
         try
         {
             using var client = await ApiClient.CreateAuthorizedClientAsync();
-            var masters = await GetJsonAsync(client, AllEndpoint);
-            var details = await GetJsonAsync(client, AllHaEndpoint);
+            // با ارسال نکردن تاریخ، سرویس فقط پیش‌فاکتورهای تاریخ روز را برمی‌گرداند.
+            var masters = await GetJsonAsync(client, ByDateEndpoint);
             items.Clear();
             items.AddRange(ReadArray(masters).Select(ReadFactor).Where(x => x.PishFactorSN != 0));
+            // جزئیات فقط هنگام باز کردن پنجره افزودن کالا دریافت می‌شوند.
             allLines.Clear();
-            allLines.AddRange(ReadArray(details).Select(ReadLine).Where(x => x.PishFactorHaSN != 0));
         }
         catch (Exception ex) { loadError = ex.Message; }
         finally { loading = false; }
@@ -262,7 +262,7 @@
     private async Task ReloadMasterListAsync()
     {
         using var client = await ApiClient.CreateAuthorizedClientAsync();
-        var payload = await GetJsonAsync(client, AllEndpoint);
+        var payload = await GetJsonAsync(client, ByDateEndpoint);
         var refreshed = ReadArray(payload).Select(ReadFactor).FirstOrDefault(x => x.PishFactorSN == selectedFactor?.PishFactorSN);
         if (refreshed is not null)
         {
@@ -297,7 +297,7 @@
         Status = (byte)ReadDecimal(x, "Status"),
         VosoolTime = (int)ReadDecimal(x, "VosoolTime"),
         MablaghKol = ReadNullableDecimal(x, "MablaghKol"),
-        MoshtariNo = ReadText(x, "MoshtariNo", "MoshtariDs", "MoshtariInfoDs"),
+        MoshtariNo = ReadText(x, "MoshtariDs", "MoshtariNo", "MoshtariInfoDs"),
         VisitorDs = ReadText(x, "VisitorDs", "VisitorName"),
         NoePardakhtDs = ReadText(x, "NoePardakhtDs"),
         NoeTahvilDs = ReadText(x, "NoeTahvilDs")
