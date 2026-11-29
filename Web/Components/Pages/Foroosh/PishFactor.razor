@@ -24,9 +24,9 @@
             <div class="visitor-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input class="visitor-search" placeholder="جستجو بر اساس شماره، شرح، مشتری یا ویزیتور..." @bind="searchText" @bind:event="oninput" /></div>
             <div class="visitor-toolbar-actions">
                 <span class="visitor-count">@Filtered.Count پیش‌فاکتور</span>
-                <button type="button" class="visitor-button visitor-button-light" title="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="visitor-inline-icon" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg><span>بروزرسانی</span></button>
-                <button type="button" class="visitor-button visitor-button-primary" @onclick="CreateNew"><svg class="visitor-inline-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>ایجاد پیش‌فاکتور</span></button>
-            </div>
+                <button type="button" class="visitor-button visitor-button-light" title="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="visitor-inline-icon" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
+@*                 <button type="button" class="visitor-button visitor-button-primary" @onclick="CreateNew"><svg class="visitor-inline-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+ *@            </div>
         </div>
 
         @if (!string.IsNullOrWhiteSpace(loadError)) { <div class="visitor-inline-error">@loadError</div> }
