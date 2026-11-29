@@ -556,18 +556,22 @@
         if (element.ValueKind == JsonValueKind.String &&
             decimal.TryParse(Normalize(element.GetString()), NumberStyles.Any, CultureInfo.InvariantCulture, out number))
             return number;
-        var keys = new[] { "PishFactorSN", "PishFactorHaSN", "Identifire", "Identifier", "InsertedId", "InsertedID", "NewId", "NewID", "Id", "ID", "SN", "value" };
-        foreach (var key in keys)
+
+        var identityKeys = new[] { "PishFactorSN", "PishFactorHaSN", "Identifire", "Identifier",
+            "InsertedId", "InsertedID", "NewId", "NewID", "Id", "ID", "SN" };
+        foreach (var key in identityKeys)
             if (TryGet(element, key, out var value) &&
-                decimal.TryParse(Normalize(value.ToString()), NumberStyles.Any, CultureInfo.InvariantCulture, out number) && number != 0)
+                decimal.TryParse(Normalize(value.ToString()), NumberStyles.Any, CultureInfo.InvariantCulture, out number) &&
+                number != 0)
                 return number;
-        if (element.ValueKind == JsonValueKind.Object)
-            foreach (var property in element.EnumerateObject())
+
+        foreach (var key in new[] { "data", "result", "value", "response", "payload", "returnData" })
+            if (TryGet(element, key, out var nested))
             {
-                var found = ReadReturnedDecimal(property.Value);
+                var found = ReadReturnedDecimal(nested);
                 if (found != 0) return found;
             }
-        else if (element.ValueKind == JsonValueKind.Array)
+        if (element.ValueKind == JsonValueKind.Array)
             foreach (var item in element.EnumerateArray())
             {
                 var found = ReadReturnedDecimal(item);
