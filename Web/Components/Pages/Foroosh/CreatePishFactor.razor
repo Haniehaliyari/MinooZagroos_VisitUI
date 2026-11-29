@@ -71,7 +71,7 @@
                 </label>
             </div>
             <div class="pish-header-footer">
-                <button type="button" class="visitor-button visitor-button-light" @onclick="()=>Navigation.NavigateTo("/foroosh/pish-factor")">انصراف و بازگشت</button>
+                <button type="button" class="visitor-button visitor-button-light" @onclick="GoToList">انصراف و بازگشت</button>
                 <button type="button" class="visitor-button visitor-button-primary pish-submit-button" @onclick="SaveMasterAsync" disabled="@saving">
                     @if (saving) { <span class="visitor-spinner pish-button-spinner"></span><span>در حال ثبت...</span> }
                     else { <svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg><span>ثبت پیش‌فاکتور</span> }
