@@ -1110,7 +1110,7 @@
 .pish-existing-lines-section .pish-section-title{align-items:center}
 .pish-lines-count{padding:6px 10px;border-radius:20px;background:var(--surface-soft);color:var(--muted);font-size:10px;white-space:nowrap}
 .pish-items-table-wrap{max-height:340px;overflow:auto}
-.pish-items-table{min-width:900px}
+.pish-items-table{min-width:1250px}
 .pish-items-table th,.pish-items-table td{text-align:center}
 .pish-no-lines{min-height:150px}
 .pish-items-footer{justify-content:flex-end;padding:15px 25px}
