@@ -43,13 +43,13 @@
             <div class="visitor-form-grid pish-header-grid">
                 <label class="visitor-field">
                     <span>نوع پرداخت <b>*</b></span>
-                    <input value="@noePardakhtSearch" @oninput="OnNoePardakhtSearchChanged" placeholder="جستجوی کد یا نام نوع پرداخت" autocomplete="off" />
-                    @if (!string.IsNullOrWhiteSpace(noePardakhtSearch))
+                    <input value="@noePardakhtSearch" @bind:event="oninput" @oninput="OnNoePardakhtSearchChanged" placeholder="جستجو با کد یا نام نوع پرداخت..." autocomplete="off" @onfocus="() => showNoePardakhtOptions = true" @onblur="CloseNoePardakhtOptionsAsync" disabled="@loadingCombos" />
+                    @if (showNoePardakhtOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @foreach (var item in FilterLookup(noePardakhts, noePardakhtSearch))
+                            @if (FilterLookup(noePardakhts, noePardakhtSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(noePardakhts, noePardakhtSearch))
                             {
-                                <button type="button" @onclick="() => SelectNoePardakht(item)">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoePardakht(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
@@ -60,39 +60,39 @@
                 </label>
                 <label class="visitor-field">
                     <span>نوع تحویل <b>*</b></span>
-                    <input value="@noeTahvilSearch" @oninput="OnNoeTahvilSearchChanged" placeholder="جستجوی کد یا نام نوع تحویل" autocomplete="off" />
-                    @if (!string.IsNullOrWhiteSpace(noeTahvilSearch))
+                    <input value="@noeTahvilSearch" @bind:event="oninput" @oninput="OnNoeTahvilSearchChanged" placeholder="جستجو با کد یا نام نوع تحویل..." autocomplete="off" @onfocus="() => showNoeTahvilOptions = true" @onblur="CloseNoeTahvilOptionsAsync" disabled="@loadingCombos" />
+                    @if (showNoeTahvilOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @foreach (var item in FilterLookup(noeTahvil, noeTahvilSearch))
+                            @if (FilterLookup(noeTahvil, noeTahvilSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(noeTahvil, noeTahvilSearch))
                             {
-                                <button type="button" @onclick="() => SelectNoeTahvil(item)">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectNoeTahvil(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
                 </label>
                 <label class="visitor-field">
                     <span>مشتری <b>*</b></span>
-                    <input value="@moshtariSearch" @oninput="OnMoshtariSearchChanged" placeholder="جستجوی کد یا نام مشتری" autocomplete="off" />
-                    @if (!string.IsNullOrWhiteSpace(moshtariSearch))
+                    <input value="@moshtariSearch" @bind:event="oninput" @oninput="OnMoshtariSearchChanged" placeholder="جستجو با کد یا نام مشتری..." autocomplete="off" @onfocus="() => showMoshtariOptions = true" @onblur="CloseMoshtariOptionsAsync" disabled="@loadingCombos" />
+                    @if (showMoshtariOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @foreach (var item in FilterLookup(moshtaris, moshtariSearch))
+                            @if (FilterLookup(moshtaris, moshtariSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(moshtaris, moshtariSearch))
                             {
-                                <button type="button" @onclick="() => SelectMoshtari(item)">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectMoshtari(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
                 </label>
                 <label class="visitor-field">
                     <span>ویزیتور <b>*</b></span>
-                    <input value="@visitorSearch" @oninput="OnVisitorSearchChanged" placeholder="جستجوی کد یا نام ویزیتور" autocomplete="off" />
-                    @if (!string.IsNullOrWhiteSpace(visitorSearch))
+                    <input value="@visitorSearch" @bind:event="oninput" @oninput="OnVisitorSearchChanged" placeholder="جستجو با کد یا نام ویزیتور..." autocomplete="off" @onfocus="() => showVisitorOptions = true" @onblur="CloseVisitorOptionsAsync" disabled="@loadingCombos" />
+                    @if (showVisitorOptions && !loadingCombos)
                     {
                         <div class="pish-combo-options">
-                            @foreach (var item in FilterLookup(visitors, visitorSearch))
+                            @if (FilterLookup(visitors, visitorSearch).Count == 0) { <div class="pish-combo-empty">موردی با این مشخصات پیدا نشد.</div> }\n                            @foreach (var item in FilterLookup(visitors, visitorSearch))
                             {
-                                <button type="button" @onclick="() => SelectVisitor(item)">@item.Title <small>@item.Code</small></button>
+                                <button type="button" @key="item.Id" @onmousedown:preventDefault @onclick="() => SelectVisitor(item)">@item.Title <small>@item.Code</small></button>
                             }
                         </div>
                     }
@@ -134,6 +134,7 @@
     private bool loadingCombos, saving, showSuccess;
     private string? comboError, pageError;
     private string noePardakhtSearch = "", noeTahvilSearch = "", moshtariSearch = "", visitorSearch = "";
+    private bool showNoePardakhtOptions, showNoeTahvilOptions, showMoshtariOptions, showVisitorOptions;
 
     protected override Task OnInitializedAsync() => LoadCombosAsync();
 
@@ -257,23 +258,33 @@
         return new LookupItem { Id = id, Title = title, Code = code };
     }
 
-    private void OnNoePardakhtSearchChanged(ChangeEventArgs e) { noePardakhtSearch = e.Value?.ToString() ?? string.Empty; form.NoePardakhtSN = string.Empty; }
-    private void OnNoeTahvilSearchChanged(ChangeEventArgs e) { noeTahvilSearch = e.Value?.ToString() ?? string.Empty; form.NoeTahvilSN = string.Empty; }
-    private void OnMoshtariSearchChanged(ChangeEventArgs e) { moshtariSearch = e.Value?.ToString() ?? string.Empty; form.MoshtariInfoSN = string.Empty; }
-    private void OnVisitorSearchChanged(ChangeEventArgs e) { visitorSearch = e.Value?.ToString() ?? string.Empty; form.VisitorSN = string.Empty; }
+    // رفتار کمبوباکس‌ها دقیقاً مشابه فرم ایجاد حواله است: با فوکوس کل فهرست باز می‌شود و با تایپ فیلتر می‌شود.
+    private async Task CloseNoePardakhtOptionsAsync() { await Task.Delay(200); showNoePardakhtOptions = false; await InvokeAsync(StateHasChanged); }
+    private async Task CloseNoeTahvilOptionsAsync() { await Task.Delay(200); showNoeTahvilOptions = false; await InvokeAsync(StateHasChanged); }
+    private async Task CloseMoshtariOptionsAsync() { await Task.Delay(200); showMoshtariOptions = false; await InvokeAsync(StateHasChanged); }
+    private async Task CloseVisitorOptionsAsync() { await Task.Delay(200); showVisitorOptions = false; await InvokeAsync(StateHasChanged); }
 
-    private void SelectNoePardakht(LookupItem item) { form.NoePardakhtSN = item.Id.ToString(CultureInfo.InvariantCulture); noePardakhtSearch = item.Title; }
-    private void SelectNoeTahvil(LookupItem item) { form.NoeTahvilSN = item.Id.ToString(CultureInfo.InvariantCulture); noeTahvilSearch = item.Title; }
-    private void SelectMoshtari(LookupItem item) { form.MoshtariInfoSN = item.Id.ToString(CultureInfo.InvariantCulture); moshtariSearch = item.Title; }
-    private void SelectVisitor(LookupItem item) { form.VisitorSN = item.Id.ToString(CultureInfo.InvariantCulture); visitorSearch = item.Title; }
+    private void OnNoePardakhtSearchChanged(ChangeEventArgs e) { noePardakhtSearch = e.Value?.ToString() ?? string.Empty; form.NoePardakhtSN = string.Empty; showNoePardakhtOptions = true; }
+    private void OnNoeTahvilSearchChanged(ChangeEventArgs e) { noeTahvilSearch = e.Value?.ToString() ?? string.Empty; form.NoeTahvilSN = string.Empty; showNoeTahvilOptions = true; }
+    private void OnMoshtariSearchChanged(ChangeEventArgs e) { moshtariSearch = e.Value?.ToString() ?? string.Empty; form.MoshtariInfoSN = string.Empty; showMoshtariOptions = true; }
+    private void OnVisitorSearchChanged(ChangeEventArgs e) { visitorSearch = e.Value?.ToString() ?? string.Empty; form.VisitorSN = string.Empty; showVisitorOptions = true; }
 
-    private static IEnumerable<LookupItem> FilterLookup(IEnumerable<LookupItem> source, string search)
+    private void SelectNoePardakht(LookupItem item) { form.NoePardakhtSN = item.Id.ToString(CultureInfo.InvariantCulture); noePardakhtSearch = item.Title; showNoePardakhtOptions = false; }
+    private void SelectNoeTahvil(LookupItem item) { form.NoeTahvilSN = item.Id.ToString(CultureInfo.InvariantCulture); noeTahvilSearch = item.Title; showNoeTahvilOptions = false; }
+    private void SelectMoshtari(LookupItem item) { form.MoshtariInfoSN = item.Id.ToString(CultureInfo.InvariantCulture); moshtariSearch = item.Title; showMoshtariOptions = false; }
+    private void SelectVisitor(LookupItem item) { form.VisitorSN = item.Id.ToString(CultureInfo.InvariantCulture); visitorSearch = item.Title; showVisitorOptions = false; }
+
+    private static List<LookupItem> FilterLookup(IEnumerable<LookupItem> source, string search)
     {
         var term = Normalize(search);
-        return source.Where(x => x.Title.Contains(search, StringComparison.CurrentCultureIgnoreCase)
-            || x.Code.Contains(search, StringComparison.CurrentCultureIgnoreCase)
-            || x.Id.ToString(CultureInfo.InvariantCulture).Contains(term, StringComparison.OrdinalIgnoreCase))
-            .Take(40);
+        if (string.IsNullOrWhiteSpace(term)) return source.ToList();
+
+        return source.Where(x =>
+                Normalize(x.Title).Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                Normalize(x.Code).Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                Normalize(x.Id.ToString(CultureInfo.InvariantCulture)).Contains(term, StringComparison.OrdinalIgnoreCase))
+            .Take(40)
+            .ToList();
     }
 
     private static JsonElement Extract(string json)
