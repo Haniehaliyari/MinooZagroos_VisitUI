@@ -28,7 +28,7 @@
             </div>
         </div>
         @if (loading) { <div class="mamoor-empty"><span class="mamoor-spinner"></span><strong>در حال دریافت فهرست خودروها...</strong></div> }
-        else if (items.Count == 0) { <div class="mamoor-empty"><strong>هنوز خودرویی ثبت نشده است</strong><span>برای شروع، اولین خودرو را اضافه کنید.</span><button type="button" class="mamoor-button mamoor-button-primary" @onclick="OpenCreate">ثبت خودرو</button></div> }
+        else if (items.Count == 0) { <div class="mamoor-empty"><strong>هنوز خودرویی ثبت نشده است</strong><span>برای شروع، اولین خودرو را اضافه کنید.</span><button type="button" class="mamoor-button mamoor-button-primary" title="ایجاد خودرو" aria-label="ایجاد خودرو" @onclick="OpenCreate"><svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div> }
         else if (FilteredItems.Count == 0) { <div class="mamoor-empty"><strong>نتیجه‌ای پیدا نشد</strong><span>عبارت جستجو را تغییر دهید.</span></div> }
         else
         {
@@ -78,7 +78,7 @@
 
 @if (showEditor)
 {
-    <div class="mamoor-modal-backdrop" @onclick="CloseEditor">
+    <div class="mamoor-modal-backdrop">
         <section class="mamoor-modal" role="dialog" aria-modal="true" aria-labelledby="vehicle-modal-title" @onclick:stopPropagation="true" dir="rtl">
             <header class="mamoor-modal-header">
                 <div class="mamoor-modal-title-icon"><svg viewBox="0 0 24 24" aria-hidden="true">@if (isEdit) { <path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/> } else { <path d="M3 7h11v11H3zM14 11h4l3 4v3h-7zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/> }</svg></div>
@@ -115,7 +115,7 @@
                 </div>
             </div>
             <footer class="mamoor-modal-footer">
-                <button type="button" class="mamoor-button mamoor-button-light" @onclick="CloseEditor" disabled="@saving">انصراف</button>
+                <button type="button" class="mamoor-button mamoor-button-light" @onclick="CloseEditor" disabled="@saving">بستن</button>
                 <button type="button" class="mamoor-button mamoor-button-primary" @onclick="SaveAsync" disabled="@saving">@(saving ? "در حال ذخیره..." : isEdit ? "ذخیره تغییرات" : "ثبت خودرو")</button>
             </footer>
         </section>
@@ -124,12 +124,12 @@
 
 @if (pendingDelete is not null)
 {
-    <div class="mamoor-modal-backdrop" @onclick="CancelDelete">
+    <div class="mamoor-modal-backdrop">
         <section class="mamoor-confirm-modal" role="dialog" aria-modal="true" @onclick:stopPropagation="true" dir="rtl">
             <div class="mamoor-confirm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></div>
             <h2>حذف خودرو</h2><p>آیا از حذف خودروی «<strong>@pendingDelete.KhodrooDS</strong>» مطمئن هستید؟ این عملیات قابل بازگشت نیست.</p>
             @if (!string.IsNullOrWhiteSpace(deleteError)) { <div class="mamoor-inline-error">@deleteError</div> }
-            <div class="mamoor-modal-footer"><button type="button" class="mamoor-button mamoor-button-light" @onclick="CancelDelete" disabled="@deleting">انصراف</button><button type="button" class="mamoor-button mamoor-button-danger" @onclick="DeleteAsync" disabled="@deleting">@(deleting ? "در حال حذف..." : "بله، حذف شود")</button></div>
+            <div class="mamoor-modal-footer"><button type="button" class="mamoor-button mamoor-button-light" @onclick="CancelDelete" disabled="@deleting">بستن</button><button type="button" class="mamoor-button mamoor-button-danger" @onclick="DeleteAsync" disabled="@deleting">@(deleting ? "در حال حذف..." : "بله، حذف شود")</button></div>
         </section>
     </div>
 }
