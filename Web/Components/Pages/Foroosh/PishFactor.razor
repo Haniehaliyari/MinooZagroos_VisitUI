@@ -36,7 +36,7 @@
         }
         else if (Filtered.Count == 0)
         {
-            <div class="visitor-empty"><span class="visitor-empty-icon">▤</span><strong>@(items.Count == 0 ? "هنوز پیش‌فاکتوری ثبت نشده است" : "نتیجه‌ای برای جستجوی شما پیدا نشد")</strong><span>@(items.Count == 0 ? "برای شروع، سربرگ پیش‌فاکتور جدید را ثبت کنید." : "عبارت جستجو را تغییر دهید.")</span>@if (items.Count == 0) { <button type="button" class="visitor-button visitor-button-primary" @onclick="CreateNew">ایجاد پیش‌فاکتور</button> }</div>
+            <div class="visitor-empty"><span class="visitor-empty-icon">▤</span><strong>@(items.Count == 0 ? "هنوز پیش‌فاکتوری ثبت نشده است" : "نتیجه‌ای برای جستجوی شما پیدا نشد")</strong><span>@(items.Count == 0 ? "برای شروع، سربرگ پیش‌فاکتور جدید را ثبت کنید." : "عبارت جستجو را تغییر دهید.")</span>@if (items.Count == 0) { <button type="button" class="visitor-button visitor-button-primary" title="ایجاد پیش‌فاکتور" aria-label="ایجاد پیش‌فاکتور" @onclick="CreateNew"><svg class="visitor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button> }</div>
         }
         else
         {
