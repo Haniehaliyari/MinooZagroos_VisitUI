@@ -51,7 +51,7 @@
                     {
                         <tr @key="factor.PishFactorSN">
                             <td>@((currentPage - 1) * PageSize + PagedFiltered.IndexOf(factor) + 1)</td>
-                            <td class="pish-number-cell">FormatPishFactorNo(factor.PishFactorNo, factor.PishFactorSN)</td>
+                            <td class="pish-number-cell">@FormatPishFactorNo(factor.PishFactorNo, factor.PishFactorSN)</td>
                             <td>@Show(factor.PishFactorDs)</td>
                             <td>@DisplayPersianDate(factor.SodoorDate)</td>
                             <td>@Show(factor.MoshtariNo)</td>
@@ -167,7 +167,12 @@
     private readonly List<FactorLine> allLines = [];
     private readonly List<Lookup> kalas = [];
     private bool loading, loadingCombos, showItemsModal, addingLine, deletingFactor;
+    private bool showKalaOptions;
+    private Factor? selectedFactor;
     private decimal? deletingLineSN;
+    private decimal newLineKalaSN;
+    private decimal newLineTedad = 1;
+    private string newLineKalaSearch = "";
     private string dateFrom = "";
     private string dateTo = "";
     private int currentPage = 1;
