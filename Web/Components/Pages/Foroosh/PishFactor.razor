@@ -439,10 +439,11 @@
         var query = new List<string>();
         var dateFrom = NormalizePersianDateInput(factorDateFromText);
         var dateTo = NormalizePersianDateInput(factorDateToText);
+        // API date parameters must be sent as yyyyMMdd (without separators).
         if (!string.IsNullOrWhiteSpace(dateFrom))
-            query.Add($"dateFrom={Uri.EscapeDataString(dateFrom)}");
+            query.Add($"dateFrom={Uri.EscapeDataString(dateFrom.Replace("/", ""))}");
         if (!string.IsNullOrWhiteSpace(dateTo))
-            query.Add($"dateTo={Uri.EscapeDataString(dateTo)}");
+            query.Add($"dateTo={Uri.EscapeDataString(dateTo.Replace("/", ""))}");
         return query.Count == 0 ? ByDateEndpoint : $"{ByDateEndpoint}?{string.Join("&", query)}";
     }
 
