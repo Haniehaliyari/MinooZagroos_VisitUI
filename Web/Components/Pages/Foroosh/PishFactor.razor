@@ -21,10 +21,17 @@
 
     <section class="visitor-panel pish-list-panel">
         <div class="visitor-toolbar pish-list-toolbar">
-            <div class="pish-date-filters">
-                <label class="visitor-field"><span>از تاریخ</span><input type="date" class="visitor-search" @bind="dateFrom" /></label>
-                <label class="visitor-field"><span>تا تاریخ</span><input type="date" class="visitor-search" @bind="dateTo" /></label>
-                <button type="button" class="visitor-button visitor-button-primary" @onclick="LoadAllAsync" disabled="@loading">اعمال فیلتر</button>
+            <div class="havale-date-filter">
+                <label>از تاریخ صدور
+                    <input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="مثال : ۱۴۰۵/۰۸/۰۱" @bind="factorDateFromText" />
+                </label>
+                <label>تا تاریخ صدور
+                    <input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="مثال : ۱۴۰۵/۰۸/۳۰" @bind="factorDateToText" />
+                </label>
+                <div class="havale-date-filter-actions">
+                    <button type="button" class="visitor-button visitor-button-primary havale-filter-icon-button" @onclick="ApplyFactorDateFilterAsync" title="اعمال فیلتر تاریخ" aria-label="اعمال فیلتر تاریخ" disabled="@loading"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16l-6.5 7.5v5l-3 1v-6L4 5Z"/></svg></button>
+                    <button type="button" class="visitor-button visitor-button-light" @onclick="ClearFactorDateFilterAsync" disabled="@loading">پاک کردن تاریخ</button>
+                </div>
             </div>
             <div class="visitor-toolbar-actions">
                 <span class="visitor-count">@Filtered.Count پیش‌فاکتور موقت</span>
@@ -207,8 +214,15 @@
         loadError = null;
         try
         {
+            var dateFrom = NormalizePersianDateInput(factorDateFromText);
+            var dateTo = NormalizePersianDateInput(factorDateToText);
+            if (!string.IsNullOrWhiteSpace(dateFrom) && !TryParsePersianDate(dateFrom, out _))
+                throw new InvalidOperationException("فرمت تاریخ شروع معتبر نیست. تاریخ را به صورت ۱۴۰۵/۰۸/۰۱ وارد کنید.");
+            if (!string.IsNullOrWhiteSpace(dateTo) && !TryParsePersianDate(dateTo, out _))
+                throw new InvalidOperationException("فرمت تاریخ پایان معتبر نیست. تاریخ را به صورت ۱۴۰۵/۰۸/۳۰ وارد کنید.");
             if (!string.IsNullOrWhiteSpace(dateFrom) && !string.IsNullOrWhiteSpace(dateTo) &&
-                string.CompareOrdinal(dateFrom, dateTo) > 0)
+                TryParsePersianDate(dateFrom, out var fromDate) &&
+                TryParsePersianDate(dateTo, out var toDate) && fromDate > toDate)
                 throw new InvalidOperationException("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
 
             using var client = await ApiClient.CreateAuthorizedClientAsync();
@@ -411,14 +425,58 @@
         }
     }
 
+    private async Task ApplyFactorDateFilterAsync() => await LoadAllAsync();
+
+    private async Task ClearFactorDateFilterAsync()
+    {
+        factorDateFromText = "";
+        factorDateToText = "";
+        await LoadAllAsync();
+    }
+
     private string BuildPishFactorRequestUrl()
     {
         var query = new List<string>();
+        var dateFrom = NormalizePersianDateInput(factorDateFromText);
+        var dateTo = NormalizePersianDateInput(factorDateToText);
         if (!string.IsNullOrWhiteSpace(dateFrom))
             query.Add($"dateFrom={Uri.EscapeDataString(dateFrom)}");
         if (!string.IsNullOrWhiteSpace(dateTo))
             query.Add($"dateTo={Uri.EscapeDataString(dateTo)}");
         return query.Count == 0 ? ByDateEndpoint : $"{ByDateEndpoint}?{string.Join("&", query)}";
+    }
+
+    private static string NormalizePersianDateInput(string? value)
+    {
+        var normalized = Normalize(value).Replace('-', '/').Replace('.', '/');
+        var parts = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 3 &&
+            int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var year) &&
+            int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var month) &&
+            int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var day))
+            return $"{year:0000}/{month:00}/{day:00}";
+        return normalized;
+    }
+
+    private static bool TryParsePersianDate(string value, out DateTime date)
+    {
+        date = default;
+        var parts = value.Split('/');
+        if (parts.Length != 3 ||
+            !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var year) ||
+            !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var month) ||
+            !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var day))
+            return false;
+
+        try
+        {
+            date = new PersianCalendar().ToDateTime(year, month, day, 0, 0, 0, 0);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
     }
 
     private static async Task<JsonElement> GetJsonAsync(HttpClient client, string endpoint)
