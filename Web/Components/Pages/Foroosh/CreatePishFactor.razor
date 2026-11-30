@@ -154,7 +154,7 @@
                 ("نوع پرداخت", "api/v1/NoePardakht/GetNoePardakhtByCombo", noePardakhts),
                 ("نوع تحویل", "api/v1/NoeTahvil/GetNoeTahvilByCombo", noeTahvil),
                 ("مشتری", "api/v1/Moshtari/GetMoshtariInfoByCombo", moshtaris),
-                ("نوع ویزیتور", "api/v1/NoeVisitor/GetNoeVisitorByCombo", visitors)
+                ("ویزیتور", "api/v1/Visitor/GetVisitorByCombo", visitors)
             };
             var errors = new List<string>();
             foreach (var definition in definitions)
@@ -241,13 +241,13 @@
 
     private static LookupItem ReadLookup(JsonElement element)
     {
-        var id = ReadDecimal(element, "Id", "ID", "SN", "Value", "Key", "NoePardakhtSN", "NoeTahvilSN", "MoshtariInfoSN", "VisitorSN", "NoeVisitorSN");
+        var id = ReadDecimal(element, "Id", "ID", "SN", "Value", "Key", "NoePardakhtSN", "NoeTahvilSN", "MoshtariInfoSN", "VisitorSN");
         var code = ReadText(element, "Code", "No", "Number", "KalaNo", "VisitorNo", "MoshtariNo", "NoePardakhtNo", "NoeTahvilNo");
         var title = ReadText(element, "Title", "Text", "Label", "Name", "DS", "Ds", "DisplayName", "FullName",
             "NoePardakhtDs", "NoePardakhtDS", "NoePardakhtName", "NoePardakhtTitle",
             "NoeTahvilDs", "NoeTahvilDS", "NoeTahvilName", "NoeTahvilTitle",
             "MoshtariDs", "MoshtariDS", "MoshtariInfoDs", "MoshtariInfoDS", "MoshtariInfoTitle", "MoshtariName", "MoshtariTitle", "MoshtariFullName", "MoshtariNo",
-            "VisitorDs", "VisitorDS", "VisitorName", "VisitorTitle", "VisitorFullName", "NoeVisitorDs", "NoeVisitorDS", "NoeVisitorName", "NoeVisitorTitle");
+            "VisitorDs", "VisitorDS", "VisitorName", "VisitorTitle", "VisitorFullName");
         if ((id == 0 || string.IsNullOrWhiteSpace(title)) && element.ValueKind == JsonValueKind.Object)
         {
             foreach (var property in element.EnumerateObject())
