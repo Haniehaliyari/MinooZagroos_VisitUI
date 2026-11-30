@@ -21,12 +21,15 @@
 
     <section class="visitor-panel pish-list-panel">
         <div class="visitor-toolbar pish-list-toolbar">
-            <div class="visitor-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input class="visitor-search" placeholder="جستجو بر اساس شماره، شرح، مشتری یا ویزیتور..." @bind="searchText" @bind:event="oninput" /></div>
+            <div class="pish-date-filters">
+                <label class="visitor-field"><span>از تاریخ</span><input type="date" class="visitor-search" @bind="dateFrom" /></label>
+                <label class="visitor-field"><span>تا تاریخ</span><input type="date" class="visitor-search" @bind="dateTo" /></label>
+                <button type="button" class="visitor-button visitor-button-primary" @onclick="LoadAllAsync" disabled="@loading">اعمال فیلتر</button>
+            </div>
             <div class="visitor-toolbar-actions">
-                <span class="visitor-count">@Filtered.Count پیش‌فاکتور</span>
+                <span class="visitor-count">@Filtered.Count پیش‌فاکتور موقت</span>
                 <button type="button" class="visitor-button visitor-button-light" title="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="visitor-inline-icon" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
-@*                 <button type="button" class="visitor-button visitor-button-primary" @onclick="CreateNew"><svg class="visitor-inline-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
- *@            </div>
+            </div>
         </div>
 
         @if (!string.IsNullOrWhiteSpace(loadError)) { <div class="visitor-inline-error">@loadError</div> }
@@ -159,17 +162,12 @@
     private readonly List<Lookup> kalas = [];
     private bool loading, loadingCombos, showItemsModal, addingLine, deletingFactor;
     private decimal? deletingLineSN;
-    private string searchText = "";
+    private string dateFrom = "";
+    private string dateTo = "";
     private string? loadError, comboError, addLineError;
-    private Factor? selectedFactor;
-    private decimal newLineKalaSN;
-    private string newLineKalaSearch = "";
-    private bool showKalaOptions;
-    private decimal newLineTedad = 1;
 
-    private List<Factor> Filtered => items.Where(x => string.IsNullOrWhiteSpace(searchText) ||
-        new[] { x.PishFactorNo, x.PishFactorDs, x.MoshtariNo, x.VisitorDs, x.NoePardakhtDs, x.NoeTahvilDs }
-            .Any(value => Contains(value, searchText))).OrderByDescending(x => x.PishFactorSN).ToList();
+    private List<Factor> Filtered => items.Where(x => x.Status == 1)
+        .OrderByDescending(x => x.PishFactorSN).ToList();
 
     private List<FactorLine> SelectedLines => selectedFactor is null ? [] :
         allLines.Where(x => x.PishFactorSN == selectedFactor.PishFactorSN)
@@ -185,9 +183,12 @@
         loadError = null;
         try
         {
+            if (!string.IsNullOrWhiteSpace(dateFrom) && !string.IsNullOrWhiteSpace(dateTo) &&
+                string.CompareOrdinal(dateFrom, dateTo) > 0)
+                throw new InvalidOperationException("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
+
             using var client = await ApiClient.CreateAuthorizedClientAsync();
-            // با ارسال نکردن تاریخ، سرویس فقط پیش‌فاکتورهای تاریخ روز را برمی‌گرداند.
-            // الگوی دریافت دقیقاً مانند صفحه ایجاد حواله: درخواست مستقیم، بررسی پاسخ و استخراج آرایه.
+            // تاریخ‌ها مستقیماً به API ارسال می‌شوند؛ در صورت خالی بودن، سرویس تاریخ روز را اعمال می‌کند.
             using var response = await client.GetAsync(BuildPishFactorRequestUrl());
             var json = await response.Content.ReadAsStringAsync();
             EnsureSuccess(response, json);
@@ -385,10 +386,14 @@
         }
     }
 
-    private static string BuildPishFactorRequestUrl()
+    private string BuildPishFactorRequestUrl()
     {
-        // dateFrom/dateTo عمداً ارسال نمی‌شوند تا سرویس تاریخ روز را اعمال کند.
-        return ByDateEndpoint;
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(dateFrom))
+            query.Add($"dateFrom={Uri.EscapeDataString(dateFrom)}");
+        if (!string.IsNullOrWhiteSpace(dateTo))
+            query.Add($"dateTo={Uri.EscapeDataString(dateTo)}");
+        return query.Count == 0 ? ByDateEndpoint : $"{ByDateEndpoint}?{string.Join("&", query)}";
     }
 
     private static async Task<JsonElement> GetJsonAsync(HttpClient client, string endpoint)
