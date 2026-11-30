@@ -56,7 +56,7 @@
                     <button type="button" class="all-havale-confirm-yes @PendingActionCss" @onclick="ChangeHavaleStatusAsync" disabled="@finalizingSN.HasValue">
                         @(finalizingSN.HasValue ? "در حال ثبت..." : $"بله، {PendingActionText}")
                     </button>
-                    <button type="button" class="all-havale-confirm-no" @onclick="CancelFinalize" disabled="@finalizingSN.HasValue">انصراف</button>
+                    <button type="button" class="all-havale-confirm-no" @onclick="CancelFinalize" disabled="@finalizingSN.HasValue">بستن</button>
                 </div>
             </div>
         }
