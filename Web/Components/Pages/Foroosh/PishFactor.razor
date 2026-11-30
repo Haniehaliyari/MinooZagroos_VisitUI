@@ -45,13 +45,13 @@
         {
             <div class="visitor-table-wrap pish-list-table-wrap">
                 <table class="visitor-table pish-list-table">
-                    <thead><tr><th>ردیف</th><th>شماره</th><th>شرح پیش‌فاکتور</th><th>تاریخ صدور</th><th>مشتری</th><th>ویزیتور</th><th>نوع پرداخت</th><th>نوع تحویل</th><th>مدت وصول</th><th>مبلغ کل</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                    <thead><tr><th>ردیف</th><th>شماره پیش‌فاکتور</th><th>شرح پیش‌فاکتور</th><th>تاریخ صدور</th><th>مشتری</th><th>ویزیتور</th><th>نوع پرداخت</th><th>نوع تحویل</th><th>مدت وصول</th><th>مبلغ کل</th><th>وضعیت</th><th>عملیات</th></tr></thead>
                     <tbody>
                     @foreach (var factor in PagedFiltered)
                     {
                         <tr @key="factor.PishFactorSN">
                             <td>@((currentPage - 1) * PageSize + PagedFiltered.IndexOf(factor) + 1)</td>
-                            <td class="pish-number-cell">@Show(factor.PishFactorNo, factor.PishFactorSN.ToString("0"))</td>
+                            <td class="pish-number-cell">FormatPishFactorNo(factor.PishFactorNo, factor.PishFactorSN)</td>
                             <td>@Show(factor.PishFactorDs)</td>
                             <td>@DisplayPersianDate(factor.SodoorDate)</td>
                             <td>@Show(factor.MoshtariNo)</td>
@@ -528,6 +528,12 @@
             kala.Title.Contains(kala.Code, StringComparison.OrdinalIgnoreCase))
             return kala.Title;
         return $"{kala.Title} - {kala.Code}";
+    }
+    private static string FormatPishFactorNo(string? value, decimal fallback)
+    {
+        if (decimal.TryParse(Normalize(value), NumberStyles.Any, CultureInfo.InvariantCulture, out var number))
+            return number.ToString("0", CultureInfo.InvariantCulture);
+        return fallback.ToString("0", CultureInfo.InvariantCulture);
     }
     private static string Show(string? value, string fallback = "—") => string.IsNullOrWhiteSpace(value) ? fallback : value;
     private static string FormatNumber(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("fa-IR"));
