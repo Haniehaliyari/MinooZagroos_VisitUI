@@ -30,7 +30,7 @@
         </div>
         @if (!string.IsNullOrWhiteSpace(loadError)) { <div class="visitor-inline-error">@loadError</div> }
         @if (loading) { <div class="visitor-empty"><span class="visitor-spinner"></span><strong>در حال دریافت فهرست ویزیتورها...</strong></div> }
-        else if (items.Count == 0) { <div class="visitor-empty"><strong>هنوز ویزیتوری ثبت نشده است</strong><span>برای شروع، اولین ویزیتور را اضافه کنید.</span><button class="visitor-button visitor-button-primary" @onclick="OpenCreate"></button></div> }
+        else if (items.Count == 0) { <div class="visitor-empty"><strong>هنوز ویزیتوری ثبت نشده است</strong><span>برای شروع، اولین ویزیتور را اضافه کنید.</span><button type="button" class="visitor-button visitor-button-primary" title="ایجاد ویزیتور" aria-label="ایجاد ویزیتور" @onclick="OpenCreate"><svg class="visitor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div> }
         else if (FilteredItems.Count == 0) { <div class="visitor-empty"><strong>نتیجه‌ای پیدا نشد</strong><span>عبارت جستجو را تغییر دهید.</span></div> }
         else {
         <div class="visitor-table-wrap"><table class="visitor-table">
@@ -75,7 +75,7 @@
 </section></div>
 }
 @if (pendingDelete is not null) { <div class="visitor-modal-backdrop"><section class="visitor-confirm-modal" role="dialog" aria-modal="true" @onclick:stopPropagation="true" dir="rtl"><div class="visitor-confirm-icon">!</div><h2>حذف ویزیتور</h2><p>آیا از حذف «<strong>@pendingDelete.Name @pendingDelete.Family</strong>» مطمئن هستید؟</p>@if (!string.IsNullOrWhiteSpace(deleteError)) { <div class="visitor-inline-error">@deleteError</div> }<footer class="visitor-modal-footer"><button class="visitor-button visitor-button-light" @onclick="CancelDelete" disabled="@deleting">بستن</button><button class="visitor-button visitor-button-danger" @onclick="DeleteAsync" disabled="@deleting">@(deleting ? "در حال حذف..." : "بله، حذف شود")</button></footer></section></div> }
-@if (showSuccessModal) { <div class="visitor-modal-backdrop visitor-success-backdrop"><section class="visitor-confirm-modal visitor-success-modal" role="dialog" aria-modal="true" aria-labelledby="visitor-success-title" dir="rtl"><div class="visitor-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg></div><h2 id="visitor-success-title">عملیات با موفقیت انجام شد</h2><p>@successMessage</p><footer class="visitor-modal-footer"><button type="button" class="visitor-button visitor-button-primary" @onclick="ConfirmSuccessAndReload">تأیید</button></footer></section></div> }
+@if (showSuccessModal) { <div class="visitor-modal-backdrop visitor-success-backdrop"><section class="visitor-confirm-modal visitor-success-modal" role="dialog" aria-modal="true" aria-labelledby="visitor-success-title" dir="rtl"><div class="visitor-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg></div><h2 id="visitor-success-title">عملیات با موفقیت انجام شد</h2><p>@successMessage</p><footer class="visitor-modal-footer"><button type="button" class="visitor-button visitor-button-primary" @onclick="ConfirmSuccessAndReload">بستن</button></footer></section></div> }
 
 
 @code {
