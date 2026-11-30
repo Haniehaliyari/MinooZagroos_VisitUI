@@ -149,30 +149,12 @@
         try
         {
             using var client = await ApiClient.CreateAuthorizedClientAsync();
-            // کدهای نوع پرداخت و نوع تحویل طبق قرارداد قطعی سیستم؛
-            // برای جلوگیری از نمایش عنوان/شناسه اشتباه، این دو فهرست مستقل از پاسخ Combo ساخته می‌شوند.
-            noePardakhts.Clear();
-            noePardakhts.AddRange(new[]
-            {
-                new LookupItem { Id = 1.000m, Title = "چک", Code = "1" },
-                new LookupItem { Id = 2.000m, Title = "نقد", Code = "2" },
-                new LookupItem { Id = 3.000m, Title = "بر حسب قرارداد", Code = "3" },
-                new LookupItem { Id = 4.000m, Title = "چک نقد", Code = "4" }
-            });
-
-            noeTahvil.Clear();
-            noeTahvil.AddRange(new[]
-            {
-                // NoeTahvilSN شناسه واقعی رکورد مرجع است؛ NoeTahvilNo فقط کد نمایشی گزینه است.
-                new LookupItem { Id = 1.101m, Title = "تحویل در مقابل کد پرداخت", Code = "0" },
-                new LookupItem { Id = 2.101m, Title = "تحویل در مقابل رسید", Code = "1" },
-                new LookupItem { Id = 3.101m, Title = "حمل مستقیم", Code = "2" }
-            });
-
             var definitions = new[]
             {
+                ("نوع پرداخت", "api/v1/NoePardakht/GetNoePardakhtByCombo", noePardakhts),
+                ("نوع تحویل", "api/v1/NoeTahvil/GetNoeTahvilByCombo", noeTahvil),
                 ("مشتری", "api/v1/Moshtari/GetMoshtariInfoByCombo", moshtaris),
-                ("ویزیتور", "api/v1/Visitor/GetVisitorByCombo", visitors)
+                ("نوع ویزیتور", "api/v1/NoeVisitor/GetNoeVisitorByCombo", visitors)
             };
             var errors = new List<string>();
             foreach (var definition in definitions)
@@ -259,13 +241,13 @@
 
     private static LookupItem ReadLookup(JsonElement element)
     {
-        var id = ReadDecimal(element, "Id", "ID", "SN", "Value", "Key", "NoePardakhtSN", "NoeTahvilSN", "MoshtariInfoSN", "VisitorSN");
+        var id = ReadDecimal(element, "Id", "ID", "SN", "Value", "Key", "NoePardakhtSN", "NoeTahvilSN", "MoshtariInfoSN", "VisitorSN", "NoeVisitorSN");
         var code = ReadText(element, "Code", "No", "Number", "KalaNo", "VisitorNo", "MoshtariNo", "NoePardakhtNo", "NoeTahvilNo");
         var title = ReadText(element, "Title", "Text", "Label", "Name", "DS", "Ds", "DisplayName", "FullName",
             "NoePardakhtDs", "NoePardakhtDS", "NoePardakhtName", "NoePardakhtTitle",
             "NoeTahvilDs", "NoeTahvilDS", "NoeTahvilName", "NoeTahvilTitle",
             "MoshtariDs", "MoshtariDS", "MoshtariInfoDs", "MoshtariInfoDS", "MoshtariInfoTitle", "MoshtariName", "MoshtariTitle", "MoshtariFullName", "MoshtariNo",
-            "VisitorDs", "VisitorDS", "VisitorName", "VisitorTitle", "VisitorFullName");
+            "VisitorDs", "VisitorDS", "VisitorName", "VisitorTitle", "VisitorFullName", "NoeVisitorDs", "NoeVisitorDS", "NoeVisitorName", "NoeVisitorTitle");
         if ((id == 0 || string.IsNullOrWhiteSpace(title)) && element.ValueKind == JsonValueKind.Object)
         {
             foreach (var property in element.EnumerateObject())
