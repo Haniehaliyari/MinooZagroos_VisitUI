@@ -47,10 +47,10 @@
                 <table class="visitor-table pish-list-table">
                     <thead><tr><th>ردیف</th><th>شماره</th><th>شرح پیش‌فاکتور</th><th>تاریخ صدور</th><th>مشتری</th><th>ویزیتور</th><th>نوع پرداخت</th><th>نوع تحویل</th><th>مدت وصول</th><th>مبلغ کل</th><th>وضعیت</th><th>عملیات</th></tr></thead>
                     <tbody>
-                    @foreach (var factor in Filtered)
+                    @foreach (var factor in PagedFiltered)
                     {
                         <tr @key="factor.PishFactorSN">
-                            <td>@(Filtered.IndexOf(factor) + 1)</td>
+                            <td>@((currentPage - 1) * PageSize + PagedFiltered.IndexOf(factor) + 1)</td>
                             <td class="pish-number-cell">@Show(factor.PishFactorNo, factor.PishFactorSN.ToString("0"))</td>
                             <td>@Show(factor.PishFactorDs)</td>
                             <td>@DisplayPersianDate(factor.SodoorDate)</td>
@@ -67,7 +67,12 @@
                     </tbody>
                 </table>
             </div>
-            <div class="visitor-table-footer">نمایش @Filtered.Count از @items.Count پیش‌فاکتور</div>
+            <div class="visitor-table-footer">نمایش @PagedFiltered.Count از @Filtered.Count پیش‌فاکتور موقت</div>
+            <div class="pish-pagination">
+                <button type="button" class="visitor-button visitor-button-light" @onclick="PreviousPage" disabled="@(currentPage <= 1)">قبلی</button>
+                <span>صفحه @currentPage از @TotalPages</span>
+                <button type="button" class="visitor-button visitor-button-light" @onclick="NextPage" disabled="@(currentPage >= TotalPages)">بعدی</button>
+            </div>
         }
     </section>
 </div>
@@ -156,6 +161,7 @@
     private const string DeleteHaEndpoint = "api/v1/PishFactor/DeletePishFactorHa";
     private const string DeleteFactorEndpoint = "api/v1/PishFactor/DeletePishFactor";
     private const decimal VahedeTejariSN = 230034.935m;
+    private const int PageSize = 10;
 
     private readonly List<Factor> items = [];
     private readonly List<FactorLine> allLines = [];
@@ -164,10 +170,23 @@
     private decimal? deletingLineSN;
     private string dateFrom = "";
     private string dateTo = "";
+    private int currentPage = 1;
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(Filtered.Count / (double)PageSize));
+    private List<Factor> PagedFiltered => Filtered.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
     private string? loadError, comboError, addLineError;
 
     private List<Factor> Filtered => items.Where(x => x.Status == 1)
         .OrderByDescending(x => x.PishFactorSN).ToList();
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1) currentPage--;
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages) currentPage++;
+    }
 
     private List<FactorLine> SelectedLines => selectedFactor is null ? [] :
         allLines.Where(x => x.PishFactorSN == selectedFactor.PishFactorSN)
@@ -196,6 +215,7 @@
             var receivedItems = rawItems.Select(ReadFactor).Where(x => x.PishFactorSN != 0).ToList();
             items.Clear();
             items.AddRange(receivedItems);
+            currentPage = 1;
             // جزئیات فقط هنگام باز کردن پنجره افزودن کالا دریافت می‌شوند.
             allLines.Clear();
         }
