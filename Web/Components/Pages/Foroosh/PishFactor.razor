@@ -76,7 +76,6 @@
             <header class="visitor-modal-header">
                 <div class="visitor-modal-title-icon"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H5V3zM15 3v5h5M8 12h8M8 16h5"/></svg></div>
                 <div class="visitor-modal-heading-copy"><span class="visitor-modal-eyebrow">تکمیل پیش‌فاکتور</span><h2 id="pish-items-title">افزودن کالا به پیش‌فاکتور</h2><p>شماره @Show(selectedFactor.PishFactorNo, selectedFactor.PishFactorSN.ToString("0")) · @Show(selectedFactor.PishFactorDs)</p></div>
-                <button type="button" class="visitor-modal-close" @onclick="CloseItemsModal">×</button>
             </header>
 
             @if (!string.IsNullOrWhiteSpace(addLineError)) { <div class="visitor-inline-error pish-items-error">@addLineError</div> }
