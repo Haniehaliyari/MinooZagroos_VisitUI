@@ -1169,3 +1169,10 @@
 /* Add action uses the same compact icon-button dimensions as delete */
 .visitor-row-action.add{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 .visitor-row-action.add:hover:not(:disabled){color:#fff;border-color:var(--accent);background:var(--accent)}
+
+.pish-date-filters{display:flex;align-items:flex-end;gap:12px;flex:1}
+.pish-date-filters .visitor-field{min-width:165px}
+.pish-date-filters .visitor-search{padding:0 11px}
+.pish-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;color:var(--muted);font-size:11px}
+.pish-pagination .visitor-button{min-height:34px}
+@media(max-width:760px){.pish-date-filters{align-items:stretch;flex-direction:column}.pish-date-filters .visitor-field{min-width:0}.pish-pagination{justify-content:space-between}}
