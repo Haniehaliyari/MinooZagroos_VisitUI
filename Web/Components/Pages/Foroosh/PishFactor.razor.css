@@ -1080,7 +1080,7 @@
 .pish-list-panel{padding:20px}
 .pish-list-toolbar{gap:14px}
 .pish-list-table-wrap{overflow-x:auto}
-.pish-list-table{min-width:1850px}
+.pish-list-table{min-width:2150px}
 .pish-list-table th,.pish-list-table td{text-align:center;vertical-align:middle}
 .pish-number-cell{font-weight:850;font-variant-numeric:tabular-nums}
 .pish-status{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid;border-radius:20px;font-size:10px;font-weight:850;white-space:nowrap}
