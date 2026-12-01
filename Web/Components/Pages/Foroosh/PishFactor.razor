@@ -154,11 +154,11 @@
                 {
                     <div class="visitor-lines-wrap pish-items-table-wrap">
                         <table class="visitor-lines pish-items-table">
-                            <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>نرخ واحد</th><th>درصد تخفیف</th><th>مبلغ تخفیف</th><th>مالیات</th><th>عوارض</th><th>وزن</th><th>حجم</th><th>کارتن</th><th>جایزه</th><th>عملیات</th></tr></thead>
+                            <thead><tr><th>ردیف</th><th>نام کالا</th><th>تعداد</th><th>تعداد در کارتن</th><th>کارتن</th><th>بسته</th><th>جایزه</th><th>نرخ واحد</th><th>درصد تخفیف</th><th>سهم مالیات دارایی</th><th>عملیات</th></tr></thead>
                             <tbody>
                             @foreach (var line in SelectedLines)
                             {
-                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td>@FormatNumber(line.Avarez)</td><td>@FormatNumber(line.Vazn)</td><td>@FormatNumber(line.Hajm)</td><td>@FormatNumber(line.Karton)</td><td>@(line.IsJayeze ? "بله" : "خیر")</td><td><button type="button" class="visitor-row-action delete pish-modal-delete-button" title="@(deletingLineSN == line.PishFactorHaSN ? "در حال حذف..." : "حذف قلم کالا")" aria-label="حذف قلم کالا" @onclick="() => AskDeleteLine(line)" disabled="@(deletingLineSN.HasValue || loadingLines)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></td></tr>
+                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatOptionalNumber(GetTedadAjza(line))</td><td>@FormatOptionalNumber(GetKartonCount(line))</td><td>@FormatOptionalNumber(GetPackageCount(line))</td><td>@(line.IsJayeze ? "بله" : "—")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(GetMaliatDarayi(line))</td><td><button type="button" class="visitor-row-action delete pish-modal-delete-button" title="@(deletingLineSN == line.PishFactorHaSN ? "در حال حذف..." : "حذف قلم کالا")" aria-label="حذف قلم کالا" @onclick="() => AskDeleteLine(line)" disabled="@(deletingLineSN.HasValue || loadingLines)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></td></tr>
                             }
                             </tbody>
                         </table>
@@ -646,6 +646,7 @@
         KalaSN = ReadDecimal(x, "KalaSN"),
         KalaTitle = ReadText(x, "KalaNo", "KalaName", "KalaDs", "KalaDS", "KalaTitle"),
         Tedad = ReadDecimal(x, "Tedad"),
+        TedadAjza = ReadNullableDecimal(x, "TedadAjza") ?? 0,
         NerkheVahed = ReadNullableDecimal(x, "NerkheVahed") ?? 0,
         DarsadeTakhfif = ReadNullableDecimal(x, "DarsadeTakhfif") ?? 0,
         MablagheTakhfif = ReadNullableDecimal(x, "MablagheTakhfif") ?? 0,
@@ -657,6 +658,30 @@
         IsJayeze = ReadBoolean(x, "IsJayeze")
     };
 
+    private decimal GetTedadAjza(FactorLine line)
+    {
+        if (line.TedadAjza > 0) return line.TedadAjza;
+        return kalas.FirstOrDefault(x => x.Id == line.KalaSN)?.TedadAjza ?? 0;
+    }
+
+    private decimal? GetKartonCount(FactorLine line)
+    {
+        var tedadAjza = GetTedadAjza(line);
+        return tedadAjza > 0 ? decimal.Truncate(line.Tedad / tedadAjza) : null;
+    }
+
+    private decimal? GetPackageCount(FactorLine line)
+    {
+        var tedadAjza = GetTedadAjza(line);
+        return tedadAjza > 0 ? line.Tedad % tedadAjza : null;
+    }
+
+    private static decimal GetMaliatDarayi(FactorLine line) =>
+        (line.NerkheVahed * line.Tedad) - line.MablagheTakhfif;
+
+    private static string FormatOptionalNumber(decimal? value) =>
+        value.HasValue ? FormatNumber(value.Value) : "—";
+
     private Lookup ReadLookup(JsonElement x)
     {
         var id = ReadDecimal(x, "Id", "ID", "SN", "Value", "Key", "KalaSN", "NoePardakhtSN", "NoeTahvilSN");
@@ -665,6 +690,7 @@
             "NoePardakhtDs", "NoePardakhtDS", "NoePardakhtName", "NoePardakhtTitle",
             "NoeTahvilDs", "NoeTahvilDS", "NoeTahvilName", "NoeTahvilTitle");
         var code = ReadText(x, "Code", "KalaNo", "KalaCode", "No", "ItemCode");
+        var tedadAjza = ReadNullableDecimal(x, "TedadAjza") ?? 0;
         if ((id == 0 || string.IsNullOrWhiteSpace(title)) && x.ValueKind == JsonValueKind.Object)
             foreach (var property in x.EnumerateObject())
                 if (property.Value.ValueKind == JsonValueKind.Object)
@@ -673,9 +699,10 @@
                     if (id == 0) id = nested.Id;
                     if (string.IsNullOrWhiteSpace(title)) title = nested.Title;
                     if (string.IsNullOrWhiteSpace(code)) code = nested.Code;
+                    if (tedadAjza <= 0) tedadAjza = nested.TedadAjza;
                     if (id != 0 && !string.IsNullOrWhiteSpace(title)) break;
                 }
-        return new Lookup { Id = id, Title = title, Code = code };
+        return new Lookup { Id = id, Title = title, Code = code, TedadAjza = tedadAjza };
     }
 
     private string KalaTitle(decimal id) => kalas.FirstOrDefault(x => x.Id == id) is { } kala
@@ -862,6 +889,7 @@
         public decimal Id { get; set; }
         public string Title { get; set; } = "";
         public string Code { get; set; } = "";
+        public decimal TedadAjza { get; set; }
     }
     private sealed class Factor
     {
@@ -890,6 +918,7 @@
         public decimal KalaSN { get; set; }
         public string KalaTitle { get; set; } = "";
         public decimal Tedad { get; set; }
+        public decimal TedadAjza { get; set; }
         public decimal NerkheVahed { get; set; }
         public decimal DarsadeTakhfif { get; set; }
         public decimal MablagheTakhfif { get; set; }
