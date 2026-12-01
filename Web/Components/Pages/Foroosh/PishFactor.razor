@@ -68,7 +68,7 @@
                             <td>@factor.VosoolTime روز</td>
                             <td>@factor.MablaghKol?.ToString("N0")</td>
                             <td><span class="pish-status @StatusClass(factor.Status)"><i></i>@StatusText(factor.Status)</span></td>
-                            <td><div class="pish-row-actions"><button type="button" class="visitor-row-action add" title="افزودن کالا" aria-label="افزودن کالا" @onclick="()=>OpenAddItemsAsync(factor)"><svg class="pish-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="visitor-row-action delete" title="@(deletingFactor ? "در حال حذف..." : "حذف پیش‌فاکتور")" aria-label="حذف پیش‌فاکتور" @onclick="() => DeleteFactorAsync(factor)" disabled="@deletingFactor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5"/></svg></button></div></td>
+                            <td><div class="pish-row-actions"><button type="button" class="visitor-row-action add" title="افزودن کالا" aria-label="افزودن کالا" @onclick="()=>OpenAddItemsAsync(factor)"><svg class="pish-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="visitor-row-action delete" title="@(deletingFactor ? "در حال حذف..." : "حذف پیش‌فاکتور")" aria-label="حذف پیش‌فاکتور" @onclick="() => AskDeleteFactor(factor)" disabled="@deletingFactor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5"/></svg></button></div></td>
                         </tr>
                     }
                     </tbody>
@@ -108,7 +108,8 @@
                         @if (showKalaOptions && !addingLine)
                         {
                             <div class="pish-kala-options">
-                                @if (FilterKalas(newLineKalaSearch).Count == 0) { <div class="pish-kala-empty">کالایی با این کد یا نام پیدا نشد.</div> }
+                                @if (loadingCombos) { <div class="pish-kala-loading"><span class="visitor-spinner"></span><span>در حال دریافت فهرست کالاها...</span></div> }
+                                else if (FilterKalas(newLineKalaSearch).Count == 0) { <div class="pish-kala-empty">کالایی با این کد یا نام پیدا نشد.</div> }
                                 @foreach (var kala in FilterKalas(newLineKalaSearch))
                                 {
                                     <button type="button" @key="kala.Id" @onmousedown:preventDefault @onclick="() => SelectKala(kala)">
@@ -135,7 +136,11 @@
 
             <div class="pish-form-section pish-existing-lines-section">
                 <div class="pish-section-title"><div><h3>اقلام ثبت‌شده</h3><small>نرخ، تخفیف، مالیات و عوارض از سرویس محاسباتی خوانده می‌شوند و قابل ویرایش نیستند.</small></div><span class="pish-lines-count">@SelectedLines.Count قلم</span></div>
-                @if (SelectedLines.Count == 0)
+                @if (loadingLines)
+                {
+                    <div class="visitor-empty pish-lines-loading"><span class="visitor-spinner"></span><strong>در حال دریافت اقلام پیش‌فاکتور...</strong><span>لطفاً تا تکمیل بارگذاری صبر کنید.</span></div>
+                }
+                else if (SelectedLines.Count == 0)
                 {
                     <div class="visitor-empty pish-no-lines"><strong>هنوز کالایی به این پیش‌فاکتور اضافه نشده است.</strong><span>از بخش بالا اولین کالا را انتخاب و ثبت کنید.</span></div>
                 }
@@ -147,7 +152,7 @@
                             <tbody>
                             @foreach (var line in SelectedLines)
                             {
-                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td>@FormatNumber(line.Avarez)</td><td>@FormatNumber(line.Vazn)</td><td>@FormatNumber(line.Hajm)</td><td>@FormatNumber(line.Karton)</td><td>@(line.IsJayeze ? "بله" : "خیر")</td><td><button type="button" class="visitor-row-action delete pish-modal-delete-button" title="@(deletingLineSN == line.PishFactorHaSN ? "در حال حذف..." : "حذف قلم کالا")" aria-label="حذف قلم کالا" @onclick="() => DeleteLineAsync(line)" disabled="@(deletingLineSN.HasValue)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></td></tr>
+                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td>@FormatNumber(line.Avarez)</td><td>@FormatNumber(line.Vazn)</td><td>@FormatNumber(line.Hajm)</td><td>@FormatNumber(line.Karton)</td><td>@(line.IsJayeze ? "بله" : "خیر")</td><td><button type="button" class="visitor-row-action delete pish-modal-delete-button" title="@(deletingLineSN == line.PishFactorHaSN ? "در حال حذف..." : "حذف قلم کالا")" aria-label="حذف قلم کالا" @onclick="() => AskDeleteLine(line)" disabled="@(deletingLineSN.HasValue || loadingLines)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></td></tr>
                             }
                             </tbody>
                         </table>
@@ -156,6 +161,37 @@
                 }
             </div>
             <footer class="visitor-modal-footer pish-items-footer"><button type="button" class="visitor-button visitor-button-light" @onclick="CloseItemsModal" disabled="@addingLine">بستن</button></footer>
+        </section>
+    </div>
+}
+
+
+@if (pendingDeleteLine is not null)
+{
+    <div class="visitor-modal-backdrop">
+        <section class="visitor-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="pish-delete-line-title" @onclick:stopPropagation="true" dir="rtl">
+            <div class="visitor-confirm-icon">!</div>
+            <h2 id="pish-delete-line-title">حذف کالای پیش‌فاکتور</h2>
+            <p>آیا از حذف کالای «<strong>@Show(pendingDeleteLine.KalaTitle, KalaTitle(pendingDeleteLine.KalaSN))</strong>» با تعداد <strong>@pendingDeleteLine.Tedad.ToString("N2")</strong> مطمئن هستید؟</p>
+            <footer class="visitor-modal-footer">
+                <button type="button" class="visitor-button visitor-button-light" @onclick="CancelDeleteLine">انصراف</button>
+                <button type="button" class="visitor-button visitor-button-danger" @onclick="ConfirmDeleteLineAsync">بله، حذف شود</button>
+            </footer>
+        </section>
+    </div>
+}
+@if (pendingDeleteFactor is not null)
+{
+    <div class="visitor-modal-backdrop">
+        <section class="visitor-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="pish-delete-factor-title" @onclick:stopPropagation="true" dir="rtl">
+            <div class="visitor-confirm-icon">!</div>
+            <h2 id="pish-delete-factor-title">حذف پیش‌فاکتور</h2>
+            <p>آیا از حذف پیش‌فاکتور شماره <strong>@FormatPishFactorNo(pendingDeleteFactor.PishFactorNo, pendingDeleteFactor.PishFactorSN)</strong> با شرح «<strong>@Show(pendingDeleteFactor.PishFactorDs)</strong>» و تمام اقلام آن مطمئن هستید؟</p>
+            @if (!string.IsNullOrWhiteSpace(loadError)) { <div class="visitor-inline-error">@loadError</div> }
+            <footer class="visitor-modal-footer">
+                <button type="button" class="visitor-button visitor-button-light" @onclick="CancelDeleteFactor" disabled="@deletingFactor">انصراف</button>
+                <button type="button" class="visitor-button visitor-button-danger" @onclick="ConfirmDeleteFactorAsync" disabled="@deletingFactor">@(deletingFactor ? "در حال حذف..." : "بله، حذف شود")</button>
+            </footer>
         </section>
     </div>
 }
@@ -173,9 +209,11 @@
     private readonly List<Factor> items = [];
     private readonly List<FactorLine> allLines = [];
     private readonly List<Lookup> kalas = [];
-    private bool loading, loadingCombos, showItemsModal, addingLine, deletingFactor;
+    private bool loading, loadingCombos, loadingLines, showItemsModal, addingLine, deletingFactor;
     private bool showKalaOptions;
     private Factor? selectedFactor;
+    private FactorLine? pendingDeleteLine;
+    private Factor? pendingDeleteFactor;
     private string factorDateFromText = "";
     private string factorDateToText = "";
     private decimal? deletingLineSN;
@@ -277,6 +315,7 @@
         showKalaOptions = false;
         newLineTedad = 1;
         addLineError = null;
+        loadingLines = true;
         showItemsModal = true;
         try
         {
@@ -286,6 +325,10 @@
         {
             allLines.Clear();
             addLineError = "دریافت اقلام قبلی ناموفق بود؛ می‌توانید همچنان کالای جدید اضافه کنید. جزئیات: " + ex.Message;
+        }
+        finally
+        {
+            loadingLines = false;
         }
     }
 
@@ -346,6 +389,21 @@
         finally { addingLine = false; }
     }
 
+    private void AskDeleteLine(FactorLine line)
+    {
+        if (!deletingLineSN.HasValue && !loadingLines) pendingDeleteLine = line;
+    }
+
+    private void CancelDeleteLine() => pendingDeleteLine = null;
+
+    private async Task ConfirmDeleteLineAsync()
+    {
+        var line = pendingDeleteLine;
+        if (line is null || deletingLineSN.HasValue) return;
+        pendingDeleteLine = null;
+        await DeleteLineAsync(line);
+    }
+
     private async Task DeleteLineAsync(FactorLine line)
     {
         if (deletingLineSN.HasValue) return;
@@ -370,6 +428,21 @@
         {
             deletingLineSN = null;
         }
+    }
+
+    private void AskDeleteFactor(Factor factor)
+    {
+        if (!deletingFactor) pendingDeleteFactor = factor;
+    }
+
+    private void CancelDeleteFactor() => pendingDeleteFactor = null;
+
+    private async Task ConfirmDeleteFactorAsync()
+    {
+        var factor = pendingDeleteFactor;
+        if (factor is null || deletingFactor) return;
+        pendingDeleteFactor = null;
+        await DeleteFactorAsync(factor);
     }
 
     private async Task DeleteFactorAsync(Factor factor)
