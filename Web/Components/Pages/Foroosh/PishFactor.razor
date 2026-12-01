@@ -52,7 +52,7 @@
         {
             <div class="visitor-table-wrap pish-list-table-wrap">
                 <table class="visitor-table pish-list-table">
-                    <thead><tr><th>ردیف</th><th>شماره پیش‌فاکتور</th><th>شرح پیش‌فاکتور</th><th>تاریخ صدور</th><th>مشتری</th><th>ویزیتور</th><th>نوع پرداخت</th><th>نوع تحویل</th><th>مدت وصول</th><th>مبلغ کل</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                    <thead><tr><th>ردیف</th><th>شماره پیش‌فاکتور</th><th>شرح پیش‌فاکتور</th><th>توضیحات</th><th>تاریخ پیش‌فاکتور</th><th>نوع پرداخت</th><th>نوع تحویل</th><th>وضعیت</th><th>وزن</th><th>حجم</th><th>نام مشتری</th><th>نام ویزیتور</th><th>مهلت تسویه</th><th>تخفیف</th><th>مبلغ پیش‌فاکتور / قابل پرداخت</th><th>سهم مالیات دارایی</th><th>سرجمع عوارض</th><th>عملیات</th></tr></thead>
                     <tbody>
                     @foreach (var factor in PagedFiltered)
                     {
@@ -60,14 +60,20 @@
                             <td>@((currentPage - 1) * PageSize + PagedFiltered.IndexOf(factor) + 1)</td>
                             <td class="pish-number-cell">@FormatPishFactorNo(factor.PishFactorNo, factor.PishFactorSN)</td>
                             <td>@Show(factor.PishFactorDs)</td>
+                            <td>@Show(factor.Res6)</td>
                             <td>@DisplayPersianDate(factor.SodoorDate)</td>
+                            <td>@Show(factor.NoePardakhtSN)</td>
+                            <td>@Show(factor.NoeTahvilSN)</td>
+                            <td><span class="pish-status @StatusClass(factor.Status)"><i></i>@StatusText(factor.Status)</span></td>
+                            <td>@FormatNumber(factor.Vazn)</td>
+                            <td>@FormatNumber(factor.Hajm)</td>
                             <td>@Show(factor.MoshtariNo)</td>
                             <td>@Show(factor.VisitorDs)</td>
-                            <td>@Show(factor.NoePardakhtDs)</td>
-                            <td>@Show(factor.NoeTahvilDs)</td>
                             <td>@factor.VosoolTime روز</td>
-                            <td>@factor.MablaghKol?.ToString("N0")</td>
-                            <td><span class="pish-status @StatusClass(factor.Status)"><i></i>@StatusText(factor.Status)</span></td>
+                            <td>@FormatNumber(factor.TakhfifKol)</td>
+                            <td>@FormatNumber(factor.MablaghKol)</td>
+                            <td>@FormatNumber(factor.Maliat)</td>
+                            <td>@FormatNumber(factor.AvarezKol)</td>
                             <td><div class="pish-row-actions"><button type="button" class="visitor-row-action add" title="افزودن کالا" aria-label="افزودن کالا" @onclick="()=>OpenAddItemsAsync(factor)"><svg class="pish-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="visitor-row-action delete" title="@(deletingFactor ? "در حال حذف..." : "حذف پیش‌فاکتور")" aria-label="حذف پیش‌فاکتور" @onclick="() => AskDeleteFactor(factor)" disabled="@deletingFactor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5"/></svg></button></div></td>
                         </tr>
                     }
@@ -596,14 +602,20 @@
         PishFactorSN = ReadDecimal(x, "PishFactorSN"),
         PishFactorNo = ReadText(x, "PishFactorNo"),
         PishFactorDs = ReadText(x, "PishFactorDs"),
+        Res6 = ReadText(x, "Res6"),
         SodoorDate = ReadText(x, "SodoorDate"),
+        NoePardakhtSN = ReadText(x, "NoePardakhtSN"),
+        NoeTahvilSN = ReadText(x, "NoeTahvilSN"),
         Status = (byte)ReadDecimal(x, "Status"),
+        Vazn = ReadNullableDecimal(x, "Vazn") ?? 0,
+        Hajm = ReadNullableDecimal(x, "Hajm") ?? 0,
         VosoolTime = (int)ReadDecimal(x, "VosoolTime"),
+        TakhfifKol = ReadNullableDecimal(x, "TakhfifKol") ?? 0,
         MablaghKol = ReadNullableDecimal(x, "MablaghKol"),
+        Maliat = ReadNullableDecimal(x, "Maliat") ?? 0,
+        AvarezKol = ReadNullableDecimal(x, "AvarezKol") ?? 0,
         MoshtariNo = ReadText(x, "MoshtariDs", "MoshtariNo", "MoshtariInfoDs"),
-        VisitorDs = ReadText(x, "VisitorDs", "VisitorName"),
-        NoePardakhtDs = ReadText(x, "NoePardakhtDs"),
-        NoeTahvilDs = ReadText(x, "NoeTahvilDs")
+        VisitorDs = ReadText(x, "VisitorDs", "VisitorName")
     };
 
     private FactorLine ReadLine(JsonElement x) => new()
@@ -833,14 +845,20 @@
         public decimal PishFactorSN { get; set; }
         public string PishFactorNo { get; set; } = "";
         public string PishFactorDs { get; set; } = "";
+        public string Res6 { get; set; } = "";
         public string SodoorDate { get; set; } = "";
+        public string NoePardakhtSN { get; set; } = "";
+        public string NoeTahvilSN { get; set; } = "";
         public byte Status { get; set; }
+        public decimal Vazn { get; set; }
+        public decimal Hajm { get; set; }
         public int VosoolTime { get; set; }
+        public decimal TakhfifKol { get; set; }
         public decimal? MablaghKol { get; set; }
+        public decimal Maliat { get; set; }
+        public decimal AvarezKol { get; set; }
         public string MoshtariNo { get; set; } = "";
         public string VisitorDs { get; set; } = "";
-        public string NoePardakhtDs { get; set; } = "";
-        public string NoeTahvilDs { get; set; } = "";
     }
     private sealed class FactorLine
     {
