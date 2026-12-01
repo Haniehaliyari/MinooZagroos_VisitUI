@@ -1264,3 +1264,13 @@
     background:#c43d3d;
 }
 .pish-modal-delete-button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Loading and confirmation states in PishFactor item dialog */
+.pish-lines-loading{min-height:190px;gap:12px}
+.pish-lines-loading .visitor-spinner{width:34px;height:34px;border-width:3px}
+.pish-kala-loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px;color:var(--muted);font-size:11px}
+.pish-kala-loading .visitor-spinner{width:18px;height:18px;border-width:2px;flex:0 0 18px}
+.pish-confirm-delete{z-index:1100}
+.pish-confirm-delete .visitor-modal-footer{justify-content:center;flex-wrap:wrap}
+.pish-confirm-delete .visitor-button-danger{min-width:125px}
