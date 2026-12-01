@@ -62,8 +62,8 @@
                             <td>@Show(factor.PishFactorDs)</td>
                             <td>@Show(factor.Res6)</td>
                             <td>@DisplayPersianDate(factor.SodoorDate)</td>
-                            <td>@Show(factor.NoePardakhtSN)</td>
-                            <td>@Show(factor.NoeTahvilSN)</td>
+                            <td>@LookupTitle(noePardakhts, factor.NoePardakhtSN)</td>
+                            <td>@LookupTitle(noeTahvil, factor.NoeTahvilSN)</td>
                             <td><span class="pish-status @StatusClass(factor.Status)"><i></i>@StatusText(factor.Status)</span></td>
                             <td>@FormatNumber(factor.Vazn)</td>
                             <td>@FormatNumber(factor.Hajm)</td>
@@ -215,6 +215,7 @@
     private readonly List<Factor> items = [];
     private readonly List<FactorLine> allLines = [];
     private readonly List<Lookup> kalas = [];
+    private readonly List<Lookup> noePardakhts = [], noeTahvil = [];
     private bool loading, loadingCombos, loadingLines, showItemsModal, addingLine, deletingFactor;
     private bool showKalaOptions;
     private Factor? selectedFactor;
@@ -304,6 +305,9 @@
             kalas.AddRange(receivedKalas);
             if (kalas.Count == 0)
                 comboError = "پاسخ سرویس کالا دریافت شد، اما هیچ ردیف معتبری با شناسه و نام کالا پیدا نشد.";
+
+            await LoadLookupListAsync(client, "api/v1/NoePardakht/GetNoePardakhtByCombo", noePardakhts);
+            await LoadLookupListAsync(client, "api/v1/NoeTahvil/GetNoeTahvilByCombo", noeTahvil);
         }
         catch (Exception ex)
         {
@@ -311,6 +315,23 @@
             comboError = "دریافت فهرست کالا ناموفق بود: " + ex.Message;
         }
         finally { loadingCombos = false; }
+    }
+
+    private async Task LoadLookupListAsync(HttpClient client, string endpoint, List<Lookup> target)
+    {
+        var payload = await GetJsonAsync(client, endpoint);
+        var rows = ReadArray(payload).Select(ReadLookup)
+            .Where(x => x.Id != 0 && !string.IsNullOrWhiteSpace(x.Title)).ToList();
+        target.Clear();
+        target.AddRange(rows);
+    }
+
+    private static string LookupTitle(IEnumerable<Lookup> source, string? idText)
+    {
+        if (!decimal.TryParse(idText, NumberStyles.Any, CultureInfo.InvariantCulture, out var id))
+            return Show(idText);
+        var item = source.FirstOrDefault(x => x.Id == id);
+        return item is null ? Show(idText) : string.IsNullOrWhiteSpace(item.Code) ? item.Title : $"{item.Code} - {item.Title}";
     }
 
     private async Task OpenAddItemsAsync(Factor factor)
@@ -638,9 +659,11 @@
 
     private Lookup ReadLookup(JsonElement x)
     {
-        var id = ReadDecimal(x, "Id", "ID", "SN", "Value", "Key", "KalaSN");
+        var id = ReadDecimal(x, "Id", "ID", "SN", "Value", "Key", "KalaSN", "NoePardakhtSN", "NoeTahvilSN");
         var title = ReadText(x, "Title", "Text", "Label", "Name", "DS", "Ds", "DisplayName",
-            "KalaName", "KalaDs", "KalaDS", "KalaTitle");
+            "KalaName", "KalaDs", "KalaDS", "KalaTitle",
+            "NoePardakhtDs", "NoePardakhtDS", "NoePardakhtName", "NoePardakhtTitle",
+            "NoeTahvilDs", "NoeTahvilDS", "NoeTahvilName", "NoeTahvilTitle");
         var code = ReadText(x, "Code", "KalaNo", "KalaCode", "No", "ItemCode");
         if ((id == 0 || string.IsNullOrWhiteSpace(title)) && x.ValueKind == JsonValueKind.Object)
             foreach (var property in x.EnumerateObject())
