@@ -706,8 +706,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .app-shell.theme-sage :is(.havale-button-light,.mamoor-button-light,.all-havale-refresh,.havale-selection-count){
  background:color-mix(in srgb,var(--palette-4) 48%,white)!important;color:var(--palette-2)!important;border-color:var(--palette-3)!important;
 }
-.app-shell.theme-ocean :is(.havale-table th,.mamoor-table th,.all-havale-table th),
-.app-shell.theme-sage :is(.havale-table th,.mamoor-table th,.all-havale-table th){
+.app-shell.theme-ocean :is(.havale-table th,.mamoor-table th,.all-havale-table th,.visitor-page .visitor-table th),
+.app-shell.theme-sage :is(.havale-table th,.mamoor-table th,.all-havale-table th,.visitor-page .visitor-table th){
  background:color-mix(in srgb,var(--palette-4) 42%,white)!important;color:var(--palette-2)!important;
 }
 .app-shell.theme-ocean :is(.havale-search,.havale-form-grid input,.havale-form-grid select,.mamoor-page input,.mamoor-page select,.all-havale-page input),
