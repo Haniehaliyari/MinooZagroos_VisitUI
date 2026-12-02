@@ -1050,13 +1050,14 @@ body { font-size: 14px; }
     border-radius: 11px !important;
 }
 .app-shell .page-content .pish-lines-refresh {
+    width: 42px !important;
     min-width: 42px !important;
+    height: 42px !important;
     min-height: 42px !important;
-    padding: 0 12px !important;
+    padding: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
     border-radius: 11px !important;
 }
 .app-shell .page-content :is(
