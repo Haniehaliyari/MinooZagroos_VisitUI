@@ -1351,22 +1351,38 @@
 .visitor-sort-button span{font-size:11px;opacity:.72;min-width:12px}
 .visitor-sort-button:hover{color:var(--accent)}
 
-/* کمی فاصله بیشتر بین ستون‌های جدول اصلی پیش‌فاکتورها */
+/* فاصله‌گذاری خواناتر ستون‌ها و جدا کردن نشانگر مرتب‌سازی از عنوان */
+.pish-list-table {
+    min-width: 2250px;
+}
+
 .pish-list-table th,
 .pish-list-table td {
-    padding-right: 16px;
-    padding-left: 16px;
+    padding-right: 20px;
+    padding-left: 20px;
 }
 
 .pish-list-table th .visitor-sort-button {
-    padding-right: 4px;
-    padding-left: 4px;
+    gap: 12px;
+    padding-right: 8px;
+    padding-left: 8px;
+}
+
+.pish-list-table th .visitor-sort-button span {
+    min-width: 16px;
+    margin-inline-start: 2px;
 }
 
 @media (max-width: 760px) {
     .pish-list-table th,
     .pish-list-table td {
-        padding-right: 13px;
-        padding-left: 13px;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .pish-list-table th .visitor-sort-button {
+        gap: 9px;
+        padding-right: 5px;
+        padding-left: 5px;
     }
 }
