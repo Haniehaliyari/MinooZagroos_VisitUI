@@ -1282,3 +1282,16 @@
 .pish-lines-refresh svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pish-lines-refresh:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:600px){.pish-lines-toolbar{width:100%;justify-content:space-between}}
+
+
+/* Proforma list pagination follows the Create Havale invoice pager. */
+.pish-pagination-summary{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin:4px 0 10px}
+.pish-pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;direction:rtl;flex-wrap:wrap}
+.pish-page-button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.pish-page-button:hover:not(:disabled){border-color:var(--accent);background:var(--surface-soft);color:var(--accent);transform:translateY(-1px)}
+.pish-page-button.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 18%,transparent)}
+.pish-page-button:disabled{opacity:.35;cursor:not-allowed}
+.pish-page-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pish-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
+@media(max-width:760px){.pish-pagination-summary{gap:8px;flex-wrap:wrap}.pish-pagination{justify-content:center}}
+@media(max-width:480px){.pish-pagination{gap:4px}.pish-page-button{min-width:32px;height:33px;padding:0 8px}.pish-page-arrow{min-width:30px}}
