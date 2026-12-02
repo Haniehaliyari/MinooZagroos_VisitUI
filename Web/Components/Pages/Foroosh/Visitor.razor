@@ -52,7 +52,7 @@
 
 @if (showEditor) {
 <div class="visitor-modal-backdrop"><section class="visitor-modal" role="dialog" aria-modal="true" aria-labelledby="visitor-modal-title" @onclick:stopPropagation="true" dir="rtl">
-<header class="visitor-modal-header"><div class="visitor-modal-title-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9-1v6m-3-3h6"/></svg></div><div><span class="visitor-modal-eyebrow">اطلاعات فردی و سازمانی</span><h2 id="visitor-modal-title">@(isEdit ? "ویرایش ویزیتور" : "ثبت ویزیتور جدید")</h2><p>فیلدهای موردنیاز را تکمیل کنید؛ تاریخ عضویت به‌صورت خودکار امروز تنظیم شده است.</p></div></header>
+<header class="visitor-modal-header"><div class="visitor-modal-title-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9-1v6m-3-3h6"/></svg></div><div><span class="visitor-modal-eyebrow"></span><h2 id="visitor-modal-title">@(isEdit ? "ویرایش ویزیتور" : "ثبت ویزیتور جدید")</h2></div></header>
 @if (!string.IsNullOrWhiteSpace(editorError)) { <div class="visitor-inline-error visitor-modal-error">@editorError</div> }
 <div class="visitor-form-grid">
 <label class="visitor-field"><span>نام <b>*</b></span><input @bind="form.Name" maxlength="100" placeholder="نام" /></label>

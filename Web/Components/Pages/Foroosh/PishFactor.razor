@@ -15,7 +15,7 @@
 
 <div class="visitor-page pish-list-page" dir="rtl">
     <header class="visitor-heading">
-        <div><div class="visitor-eyebrow">سیستم توزیع / مدیریت فروش</div><h1>پیش‌فاکتورها</h1><p>سربرگ‌ها را مشاهده کنید و از هر ردیف، کالاهای پیش‌فاکتور را اضافه یا تکمیل کنید.</p></div>
+        <div><div class="visitor-eyebrow">سیستم توزیع / مدیریت فروش</div><h1>پیش‌فاکتورها</h1></div>
         <div class="hero-3d-art" aria-hidden="true"><span class="hero-orbit hero-orbit-one"></span><span class="hero-orbit hero-orbit-two"></span><span class="hero-core"><i></i><b></b></span><span class="hero-spark hero-spark-one"></span><span class="hero-spark hero-spark-two"></span></div>
     </header>
 
@@ -34,7 +34,6 @@
                 </div>
             </div>
             <div class="visitor-toolbar-actions">
-                <span class="visitor-count">@Filtered.Count پیش‌فاکتور موقت</span>
                 <button type="button" class="mamoor-button mamoor-button-light" title="بارگذاری مجدد" aria-label="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
             </div>
         </div>
@@ -107,7 +106,7 @@
         <section class="visitor-modal pish-items-modal" style="width:98vw; max-width:1800px; max-height:94vh; overflow:auto;" role="dialog" aria-modal="true" aria-labelledby="pish-items-title" @onclick:stopPropagation="true" dir="rtl">
             <header class="visitor-modal-header">
                 <div class="visitor-modal-title-icon"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H5V3zM15 3v5h5M8 12h8M8 16h5"/></svg></div>
-                <div class="visitor-modal-heading-copy"><span class="visitor-modal-eyebrow">تکمیل پیش‌فاکتور</span><h2 id="pish-items-title">افزودن کالا به پیش‌فاکتور</h2><p>شماره @FormatPishFactorNo(selectedFactor.PishFactorNo, selectedFactor.PishFactorSN) · @Show(selectedFactor.PishFactorDs)</p></div>
+                <div class="visitor-modal-heading-copy"><span class="visitor-modal-eyebrow">‌</span><h2 id="pish-items-title">افزودن کالا به پیش‌فاکتور</h2><p>شماره @FormatPishFactorNo(selectedFactor.PishFactorNo, selectedFactor.PishFactorSN) · @Show(selectedFactor.PishFactorDs)</p></div>
             </header>
 
             @if (!string.IsNullOrWhiteSpace(addLineError)) { <div class="visitor-inline-error pish-items-error">@addLineError</div> }
@@ -152,7 +151,7 @@
             </div>
 
             <div class="pish-form-section pish-existing-lines-section">
-                <div class="pish-section-title"><div><h3>اقلام ثبت‌شده</h3><small>نرخ، تخفیف، مالیات و عوارض از سرویس محاسباتی خوانده می‌شوند و قابل ویرایش نیستند.</small></div><div class="pish-lines-toolbar"><button type="button" class="mamoor-button mamoor-button-light pish-lines-refresh" title="بارگذاری مجدد اقلام" aria-label="بارگذاری مجدد اقلام" @onclick="RefreshLinesAsync" disabled="@loadingLines"><svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button></div></div>
+                <div class="pish-section-title"><div><h3>اقلام ثبت‌شده</h3><small>نرخ، تخفیف، مالیات و عوارض از سرویس محاسباتی خوانده می‌شوند و قابل ویرایش نیستند.</small></div><div class="pish-lines-toolbar"><button type="button" class="mamoor-button mamoor-button-light" title="بارگذاری مجدد اقلام" aria-label="بارگذاری مجدد اقلام" @onclick="RefreshLinesAsync" disabled="@loadingLines"><svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" /></svg></button></div></div>
                 @if (loadingLines)
                 {
                     <div class="visitor-empty pish-lines-loading"><span class="visitor-spinner"></span><strong>در حال دریافت اقلام پیش‌فاکتور...</strong><span>لطفاً تا تکمیل بارگذاری صبر کنید.</span></div>
