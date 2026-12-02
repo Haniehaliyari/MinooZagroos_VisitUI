@@ -1016,3 +1016,7 @@
         gap:7px;
     }
 }
+
+.visitor-sort-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 2px;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;white-space:nowrap;cursor:pointer}
+.visitor-sort-button span{font-size:11px;opacity:.72;min-width:12px}
+.visitor-sort-button:hover{color:var(--accent)}
