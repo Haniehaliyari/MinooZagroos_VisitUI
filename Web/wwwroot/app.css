@@ -1329,3 +1329,37 @@ body { font-size: 14px; }
         height: 34px !important;
     }
 }
+
+/* Apply the selected theme palette to the shared Visitor and Proforma page banners.
+   These pages previously used a hard-coded blue/teal gradient in scoped CSS. */
+.app-shell.theme-ocean .page-content .visitor-page .visitor-heading,
+.app-shell.theme-sage .page-content .visitor-page .visitor-heading {
+    background:
+        radial-gradient(circle at 12% 115%, color-mix(in srgb, var(--palette-4) 34%, transparent), transparent 34%),
+        radial-gradient(circle at 88% -20%, rgba(255,255,255,.19), transparent 30%),
+        linear-gradient(115deg, var(--palette-1) 0%, var(--palette-2) 52%, var(--palette-3) 100%) !important;
+    border-color: color-mix(in srgb, var(--palette-4) 28%, transparent) !important;
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--palette-1) 22%, transparent) !important;
+}
+.app-shell.theme-ocean .page-content .visitor-page .visitor-eyebrow,
+.app-shell.theme-sage .page-content .visitor-page .visitor-eyebrow {
+    background: color-mix(in srgb, var(--palette-4) 18%, transparent) !important;
+    border-color: color-mix(in srgb, var(--palette-4) 42%, transparent) !important;
+    color: #fff !important;
+}
+.app-shell.theme-ocean .page-content .visitor-page .visitor-heading-icon,
+.app-shell.theme-sage .page-content .visitor-page .visitor-heading-icon {
+    background: color-mix(in srgb, var(--palette-4) 22%, transparent) !important;
+    border-color: color-mix(in srgb, var(--palette-4) 48%, transparent) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--palette-1) 24%, transparent), inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+.app-shell.theme-ocean .page-content .visitor-page .visitor-heading h1,
+.app-shell.theme-sage .page-content .visitor-page .visitor-heading h1 {
+    color: #fff !important;
+}
+.app-shell.theme-ocean .page-content .visitor-page .visitor-heading p,
+.app-shell.theme-sage .page-content .visitor-page .visitor-heading p {
+    color: rgba(255,255,255,.88) !important;
+}
+
