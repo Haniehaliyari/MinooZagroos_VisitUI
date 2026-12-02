@@ -1116,11 +1116,22 @@ body { font-size: 14px; }
 }
 @media (max-width: 600px) {
     .app-shell .page-content :is(
-        .havale-page *, .mamoor-page *, .all-havale-page *, .visitor-page *
-    ) { font-size: 14px !important; }
-    .app-shell .page-content :is(
         .havale-refresh-button, .all-havale-refresh,
         .mamoor-toolbar-actions button[title="بارگذاری مجدد"],
         .visitor-toolbar-actions button[title="بارگذاری مجدد"]
     ) { width: 42px !important; min-width: 42px !important; }
+}
+
+/* Readable, consistent default text sizing across every application page. */
+.app-shell .page-content :is(
+    p, label, td, th, li, button, input, select, textarea,
+    .ant-btn, .ant-input, .ant-select-selector, .form-label, .form-control
+) {
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    font-size: 14px !important;
+}
+.app-shell .page-content small {
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    font-size: 13px !important;
+    line-height: 1.8;
 }
