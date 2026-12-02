@@ -1167,3 +1167,12 @@ body { font-size: 14px; }
         flex: 1 1 auto !important;
     }
 }
+
+
+/* Keep the driver editor's close button neutral like the Visitor and Proforma modals. */
+.app-shell.theme-ocean .page-content .mamoor-page .mamoor-modal-footer > .mamoor-button-light,
+.app-shell.theme-sage .page-content .mamoor-page .mamoor-modal-footer > .mamoor-button-light {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--line) !important;
+}
