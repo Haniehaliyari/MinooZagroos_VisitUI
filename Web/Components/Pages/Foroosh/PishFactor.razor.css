@@ -1295,3 +1295,30 @@
 .pish-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
 @media(max-width:760px){.pish-pagination-summary{gap:8px;flex-wrap:wrap}.pish-pagination{justify-content:center}}
 @media(max-width:480px){.pish-pagination{gap:4px}.pish-page-button{min-width:32px;height:33px;padding:0 8px}.pish-page-arrow{min-width:30px}}
+
+
+/* Proforma add-items modal: match the Dispatch close button dimensions exactly. */
+.visitor-modal.pish-items-modal > .visitor-modal-footer.pish-items-footer > button.visitor-button.visitor-button-light {
+    width: 145px !important;
+    min-width: 145px !important;
+    max-width: 145px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    flex: 0 0 145px !important;
+    padding: 0 14px !important;
+    border-radius: 12px !important;
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 520px) {
+    .visitor-modal.pish-items-modal > .visitor-modal-footer.pish-items-footer > button.visitor-button.visitor-button-light {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: 1 1 auto !important;
+    }
+}
