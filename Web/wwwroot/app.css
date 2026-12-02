@@ -1176,3 +1176,122 @@ body { font-size: 14px; }
     color: var(--text) !important;
     border-color: var(--line) !important;
 }
+
+
+/* Proforma pagination: use the same visible dimensions and spacing as Create Havale. */
+.app-shell .page-content .pish-list-page .pish-pagination-summary {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 8px 16px !important;
+    margin: 4px 0 10px !important;
+    color: var(--muted, #8490a2) !important;
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    font-size: 12px !important;
+    line-height: 1.8 !important;
+}
+.app-shell .page-content .pish-list-page nav.pish-pagination {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-height: 36px !important;
+    margin: 18px 0 0 !important;
+    padding: 0 !important;
+    direction: rtl !important;
+}
+.app-shell .page-content .pish-list-page .pish-pagination > .pish-page-button {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    flex: 0 0 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid var(--line, #e1e7ef) !important;
+    border-radius: 9px !important;
+    background: var(--surface, #fff) !important;
+    color: var(--text, #526174) !important;
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background .16s, border-color .16s, color .16s, transform .16s !important;
+}
+.app-shell .page-content .pish-list-page .pish-pagination > .pish-page-button:hover:not(:disabled) {
+    border-color: var(--accent, #8baaca) !important;
+    background: var(--surface-soft, #f3f7fc) !important;
+    color: var(--accent, #245a92) !important;
+    transform: translateY(-1px) !important;
+}
+.app-shell .page-content .pish-list-page .pish-pagination > .pish-page-button.active {
+    border-color: var(--accent, #245a92) !important;
+    background: var(--accent, #245a92) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--accent, #245a92) 18%, transparent) !important;
+}
+.app-shell .page-content .pish-list-page .pish-pagination > .pish-page-button:disabled {
+    opacity: .4 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+.app-shell .page-content .pish-list-page .pish-pagination > .pish-page-arrow svg {
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+.app-shell .page-content .pish-list-page .pish-pagination > .pish-page-ellipsis {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 20px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--muted, #8b96a6) !important;
+    font-size: 15px !important;
+    letter-spacing: 2px !important;
+}
+@media (max-width: 760px) {
+    .app-shell .page-content .pish-list-page .pish-pagination-summary {
+        justify-content: space-between !important;
+    }
+    .app-shell .page-content .pish-list-page nav.pish-pagination {
+        justify-content: center !important;
+    }
+}
+@media (max-width: 480px) {
+    .app-shell .page-content .pish-list-page .pish-pagination {
+        gap: 4px !important;
+    }
+    .app-shell .page-content .pish-list-page .pish-pagination > .pish-page-button {
+        flex-basis: 33px !important;
+        width: 33px !important;
+        min-width: 33px !important;
+        max-width: 33px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+    }
+    .app-shell .page-content .pish-list-page .pish-pagination > .pish-page-ellipsis {
+        height: 34px !important;
+    }
+}
