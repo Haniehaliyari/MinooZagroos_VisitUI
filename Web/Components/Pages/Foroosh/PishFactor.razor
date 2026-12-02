@@ -255,7 +255,7 @@
     private List<Factor> PagedFiltered => Filtered.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
     private string? loadError, comboError, addLineError;
 
-    private string sortColumn = "PishFactorSN";
+    private string sortColumn = "PishFactorNo";
     private bool sortAscending = false;
     private List<Factor> Filtered
     {
