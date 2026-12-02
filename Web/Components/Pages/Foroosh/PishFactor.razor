@@ -62,8 +62,8 @@
                             <td>@Show(factor.PishFactorDs)</td>
                             <td>@Show(factor.Res6)</td>
                             <td>@DisplayPersianDate(factor.SodoorDate)</td>
-                            <td>@LookupTitle(noePardakhts, factor.NoePardakhtSN)</td>
-                            <td>@LookupTitle(noeTahvil, factor.NoeTahvilSN)</td>
+                            <td>@Show(factor.NoePardakhtTitle, LookupTitle(noePardakhts, factor.NoePardakhtSN))</td>
+                            <td>@Show(factor.NoeTahvilTitle, LookupTitle(noeTahvil, factor.NoeTahvilSN))</td>
                             <td><span class="pish-status @StatusClass(factor.Status)"><i></i>@StatusText(factor.Status)</span></td>
                             <td>@FormatNumber(factor.Vazn)</td>
                             <td>@FormatNumber(factor.Hajm)</td>
@@ -642,6 +642,8 @@
         SodoorDate = ReadText(x, "SodoorDate"),
         NoePardakhtSN = ReadText(x, "NoePardakhtSN"),
         NoeTahvilSN = ReadText(x, "NoeTahvilSN"),
+        NoePardakhtTitle = ReadText(x, "NoePardakhtDs", "NoePardakhtDS", "NoePardakhtName", "NoePardakhtTitle", "NoePardakht"),
+        NoeTahvilTitle = ReadText(x, "NoeTahvilDs", "NoeTahvilDS", "NoeTahvilName", "NoeTahvilTitle", "NoeTahvil"),
         Status = (byte)ReadDecimal(x, "Status"),
         Vazn = ReadNullableDecimal(x, "Vazn") ?? 0,
         Hajm = ReadNullableDecimal(x, "Hajm") ?? 0,
@@ -942,6 +944,8 @@
         public string SodoorDate { get; set; } = "";
         public string NoePardakhtSN { get; set; } = "";
         public string NoeTahvilSN { get; set; } = "";
+        public string NoePardakhtTitle { get; set; } = "";
+        public string NoeTahvilTitle { get; set; } = "";
         public byte Status { get; set; }
         public decimal Vazn { get; set; }
         public decimal Hajm { get; set; }
