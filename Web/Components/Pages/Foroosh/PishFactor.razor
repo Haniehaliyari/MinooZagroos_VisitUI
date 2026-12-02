@@ -35,7 +35,7 @@
             </div>
             <div class="visitor-toolbar-actions">
                 <span class="visitor-count">@Filtered.Count پیش‌فاکتور موقت</span>
-                <button type="button" class="visitor-button visitor-button-light" title="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="visitor-inline-icon" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
+                <button type="button" class="mamoor-button mamoor-button-light" title="بارگذاری مجدد" aria-label="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
             </div>
         </div>
 
@@ -152,7 +152,7 @@
             </div>
 
             <div class="pish-form-section pish-existing-lines-section">
-                <div class="pish-section-title"><div><h3>اقلام ثبت‌شده</h3><small>نرخ، تخفیف، مالیات و عوارض از سرویس محاسباتی خوانده می‌شوند و قابل ویرایش نیستند.</small></div><div class="pish-lines-toolbar"><button type="button" class="visitor-button visitor-button-light pish-lines-refresh" title="بارگذاری مجدد اقلام" aria-label="بارگذاری مجدد اقلام" @onclick="RefreshLinesAsync" disabled="@loadingLines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg><span>@(loadingLines ? "در حال دریافت..." : "")</span></button></div></div>
+                <div class="pish-section-title"><div><h3>اقلام ثبت‌شده</h3><small>نرخ، تخفیف، مالیات و عوارض از سرویس محاسباتی خوانده می‌شوند و قابل ویرایش نیستند.</small></div><div class="pish-lines-toolbar"><button type="button" class="mamoor-button mamoor-button-light mamoor-inline-icon pish-lines-refresh" title="بارگذاری مجدد اقلام" aria-label="بارگذاری مجدد اقلام" @onclick="RefreshLinesAsync" disabled="@loadingLines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button></div></div>
                 @if (loadingLines)
                 {
                     <div class="visitor-empty pish-lines-loading"><span class="visitor-spinner"></span><strong>در حال دریافت اقلام پیش‌فاکتور...</strong><span>لطفاً تا تکمیل بارگذاری صبر کنید.</span></div>
