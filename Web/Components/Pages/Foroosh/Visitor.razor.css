@@ -1082,3 +1082,24 @@
         flex: 1;
     }
 }
+
+/* Visitor list refresh control: match the driver list button proportions and blue icon. */
+.visitor-toolbar-actions > .visitor-refresh-button{
+    box-sizing:border-box;
+    width:42px;
+    min-width:42px;
+    height:42px;
+    min-height:42px;
+    padding:0;
+    border-radius:9px;
+}
+.visitor-toolbar-actions > .visitor-refresh-button .mamoor-inline-icon{
+    width:20px;
+    height:20px;
+    flex:0 0 20px;
+    color:var(--palette-2,var(--accent));
+}
+.visitor-toolbar-actions > .visitor-refresh-button:disabled{
+    opacity:.55;
+}
+
