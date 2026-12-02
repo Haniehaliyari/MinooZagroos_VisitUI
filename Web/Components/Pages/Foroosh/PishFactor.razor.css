@@ -1350,3 +1350,23 @@
 .visitor-sort-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 2px;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;white-space:nowrap;cursor:pointer}
 .visitor-sort-button span{font-size:11px;opacity:.72;min-width:12px}
 .visitor-sort-button:hover{color:var(--accent)}
+
+/* کمی فاصله بیشتر بین ستون‌های جدول اصلی پیش‌فاکتورها */
+.pish-list-table th,
+.pish-list-table td {
+    padding-right: 16px;
+    padding-left: 16px;
+}
+
+.pish-list-table th .visitor-sort-button {
+    padding-right: 4px;
+    padding-left: 4px;
+}
+
+@media (max-width: 760px) {
+    .pish-list-table th,
+    .pish-list-table td {
+        padding-right: 13px;
+        padding-left: 13px;
+    }
+}
