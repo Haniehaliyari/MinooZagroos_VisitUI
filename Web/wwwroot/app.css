@@ -1208,7 +1208,7 @@ body { font-size: 14px; }
     padding: 0 !important;
 }
 .app-shell .page-content .pish-lines-toolbar > .pish-lines-refresh svg {
-    color: var(--text) !important;
+    color: var(--palette-2, var(--accent)) !important;
     stroke: currentColor !important;
 }
 
