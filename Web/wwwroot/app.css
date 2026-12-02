@@ -975,3 +975,152 @@ button,a{-webkit-tap-highlight-color:transparent}
 .app-shell .page-content :is(.mamoor-search-wrap,.all-havale-search-wrap,.havale-search-wrap):focus-within > :is(input,.mamoor-search,.all-havale-search,.havale-search)::placeholder{color:var(--muted,#64788d);opacity:1}
 .app-shell .page-content :is(.mamoor-search-wrap,.all-havale-search-wrap,.havale-search-wrap):focus-within > svg{color:var(--accent,#005a9c)}
 @media(prefers-reduced-motion:reduce){.app-shell .page-content :is(.mamoor-search-wrap,.all-havale-search-wrap,.havale-search-wrap),.app-shell .page-content :is(.mamoor-search-wrap,.all-havale-search-wrap,.havale-search-wrap) *{transition:none!important}}
+
+
+/* =========================================================
+   Unified application typography and action/icon system
+   Shared by Distribution (Tozie) and Sales (Foroosh) screens.
+   ========================================================= */
+html, body,
+body button, body input, body select, body textarea,
+.app-shell, .app-shell button, .app-shell input,
+.app-shell select, .app-shell textarea {
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+}
+body { font-size: 14px; }
+.app-shell .page-content :is(
+    .havale-page, .mamoor-page, .all-havale-page, .visitor-page,
+    .havale-page *, .mamoor-page *, .all-havale-page *, .visitor-page *
+) {
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+}
+.app-shell .page-content :is(
+    .havale-page p, .mamoor-page p, .all-havale-page p, .visitor-page p,
+    .havale-page label, .mamoor-page label, .all-havale-page label, .visitor-page label,
+    .havale-page td, .mamoor-page td, .all-havale-page td, .visitor-page td,
+    .havale-page button, .mamoor-page button, .all-havale-page button, .visitor-page button,
+    .havale-page input, .mamoor-page input, .all-havale-page input, .visitor-page input,
+    .havale-page select, .mamoor-page select, .all-havale-page select, .visitor-page select,
+    .havale-page textarea, .mamoor-page textarea, .all-havale-page textarea, .visitor-page textarea
+) {
+    font-size: 14px !important;
+}
+.app-shell .page-content :is(
+    .havale-table th, .mamoor-table th, .all-havale-table th, .visitor-table th,
+    .havale-table td, .mamoor-table td, .all-havale-table td, .visitor-table td
+) {
+    font-size: 14px !important;
+    line-height: 1.8;
+}
+.app-shell .page-content :is(
+    .havale-eyebrow, .mamoor-eyebrow, .all-havale-eyebrow, .visitor-eyebrow,
+    .havale-date-note, .mamoor-subline, .visitor-subline,
+    .havale-modal-eyebrow, .mamoor-modal-eyebrow, .visitor-modal-eyebrow
+) {
+    font-size: 13px !important;
+    line-height: 1.8;
+}
+.app-shell .page-content :is(
+    .havale-modal-footer > button, .mamoor-modal-footer > button,
+    .visitor-modal-footer > button, .all-havale-confirm-no,
+    .havale-success-modal > button
+) {
+    min-height: 44px !important;
+    padding: 8px 18px !important;
+    border-radius: 10px !important;
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 750 !important;
+}
+
+/* Same refresh-button footprint in distribution and sales lists/modals. */
+.app-shell .page-content :is(
+    .havale-refresh-button, .all-havale-refresh,
+    .mamoor-toolbar-actions button:has(svg),
+    .visitor-toolbar-actions button:has(svg)
+) {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 11px !important;
+}
+.app-shell .page-content .pish-lines-refresh {
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    border-radius: 11px !important;
+}
+.app-shell .page-content :is(
+    .havale-refresh-button svg, .all-havale-refresh svg,
+    .mamoor-toolbar-actions button svg, .visitor-toolbar-actions button svg,
+    .pish-lines-refresh svg
+) {
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 20px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+/* Common action-icon sizing for rows in all Tozie and Foroosh lists. */
+.app-shell .page-content :is(
+    .mamoor-row-actions button, .all-havale-row-actions button,
+    .visitor-row-actions button, .pish-row-actions button,
+    .visitor-row-action, .mamoor-row-action, .all-havale-row-action
+) {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 10px;
+}
+.app-shell .page-content :is(
+    .mamoor-row-actions svg, .all-havale-row-actions svg,
+    .visitor-row-actions svg, .pish-row-actions svg,
+    .visitor-row-action svg, .mamoor-row-action svg, .all-havale-row-action svg
+) {
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 18px !important;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+/* Modal heading icons use one shared size and line weight. */
+.app-shell .page-content :is(
+    .mamoor-modal-title-icon svg, .visitor-modal-title-icon svg,
+    .havale-success-mark svg, .mamoor-success-icon svg, .visitor-success-icon svg
+) {
+    width: 23px !important;
+    height: 23px !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+@media (max-width: 600px) {
+    .app-shell .page-content :is(
+        .havale-page *, .mamoor-page *, .all-havale-page *, .visitor-page *
+    ) { font-size: 14px !important; }
+    .app-shell .page-content :is(
+        .havale-refresh-button, .all-havale-refresh,
+        .mamoor-toolbar-actions button:has(svg),
+        .visitor-toolbar-actions button:has(svg)
+    ) { width: 42px !important; min-width: 42px !important; }
+}
