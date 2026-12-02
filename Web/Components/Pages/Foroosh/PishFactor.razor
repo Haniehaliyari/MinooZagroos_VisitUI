@@ -96,7 +96,7 @@
         <section class="visitor-modal pish-items-modal" style="width:98vw; max-width:1800px; max-height:94vh; overflow:auto;" role="dialog" aria-modal="true" aria-labelledby="pish-items-title" @onclick:stopPropagation="true" dir="rtl">
             <header class="visitor-modal-header">
                 <div class="visitor-modal-title-icon"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H5V3zM15 3v5h5M8 12h8M8 16h5"/></svg></div>
-                <div class="visitor-modal-heading-copy"><span class="visitor-modal-eyebrow">تکمیل پیش‌فاکتور</span><h2 id="pish-items-title">افزودن کالا به پیش‌فاکتور</h2><p>شماره @Show(selectedFactor.PishFactorNo, selectedFactor.PishFactorSN.ToString("0")) · @Show(selectedFactor.PishFactorDs)</p></div>
+                <div class="visitor-modal-heading-copy"><span class="visitor-modal-eyebrow">تکمیل پیش‌فاکتور</span><h2 id="pish-items-title">افزودن کالا به پیش‌فاکتور</h2><p>شماره @FormatPishFactorNo(selectedFactor.PishFactorNo, selectedFactor.PishFactorSN) · @Show(selectedFactor.PishFactorDs)</p></div>
             </header>
 
             @if (!string.IsNullOrWhiteSpace(addLineError)) { <div class="visitor-inline-error pish-items-error">@addLineError</div> }
@@ -158,7 +158,7 @@
                             <tbody>
                             @foreach (var line in SelectedLines)
                             {
-                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@line.Tedad.ToString("N2")</td><td>@FormatOptionalNumber(GetTedadAjza(line))</td><td>@FormatOptionalNumber(GetKartonCount(line))</td><td>@FormatOptionalNumber(GetPackageCount(line))</td><td>@(line.IsJayeze ? "بله" : "—")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(GetMaliatDarayi(line))</td><td><button type="button" class="visitor-row-action delete pish-modal-delete-button" title="@(deletingLineSN == line.PishFactorHaSN ? "در حال حذف..." : "حذف قلم کالا")" aria-label="حذف قلم کالا" @onclick="() => AskDeleteLine(line)" disabled="@(deletingLineSN.HasValue || loadingLines)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></td></tr>
+                                <tr @key="line.PishFactorHaSN"><td>@(SelectedLines.IndexOf(line) + 1)</td><td>@Show(line.KalaTitle, KalaTitle(line.KalaSN))</td><td>@FormatNumber(line.Tedad)</td><td>@FormatOptionalNumber(GetTedadAjza(line))</td><td>@FormatOptionalNumber(GetKartonCount(line))</td><td>@FormatOptionalNumber(GetPackageCount(line))</td><td>@(line.IsJayeze ? "بله" : "—")</td><td>@FormatNumber(line.NerkheVahed)</td><td>@FormatNumber(line.DarsadeTakhfif)</td><td>@FormatNumber(line.MablagheTakhfif)</td><td>@FormatNumber(line.Maliat)</td><td><button type="button" class="visitor-row-action delete pish-modal-delete-button" title="@(deletingLineSN == line.PishFactorHaSN ? "در حال حذف..." : "حذف قلم کالا")" aria-label="حذف قلم کالا" @onclick="() => AskDeleteLine(line)" disabled="@(deletingLineSN.HasValue || loadingLines)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></td></tr>
                             }
                             </tbody>
                         </table>
