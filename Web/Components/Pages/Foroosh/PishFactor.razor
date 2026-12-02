@@ -74,7 +74,7 @@
                             <td>@FormatNumber(factor.MablaghKol)</td>
                             <td>@FormatNumber(factor.Maliat)</td>
                             <td>@FormatNumber(factor.AvarezKol)</td>
-                            <td><div class="pish-row-actions"><button type="button" class="visitor-row-action add" title="افزودن کالا" aria-label="افزودن کالا" @onclick="()=>OpenAddItemsAsync(factor)"><svg class="pish-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="visitor-row-action delete" title="@(deletingFactor ? "در حال حذف..." : "حذف پیش‌فاکتور")" aria-label="حذف پیش‌فاکتور" @onclick="() => AskDeleteFactor(factor)" disabled="@deletingFactor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5"/></svg></button></div></td>
+                            <td><div class="pish-row-actions"><button type="button" class="visitor-row-action add" title="افزودن کالا" aria-label="افزودن کالا" @onclick="()=>OpenAddItemsAsync(factor)"><svg class="pish-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="visitor-row-action delete" title="@(deletingFactor ? "در حال حذف..." : "حذف پیش‌فاکتور")" aria-label="حذف پیش‌فاکتور" @onclick="() => AskDeleteFactor(factor)" disabled="@deletingFactor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/></svg></button></div></td>
                         </tr>
                     }
                     </tbody>
