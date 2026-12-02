@@ -1178,6 +1178,40 @@ body { font-size: 14px; }
 }
 
 
+
+/* Match Visitor and Proforma modal secondary controls to the neutral Dispatch close button. */
+.app-shell .page-content :is(
+    .visitor-modal-footer > .visitor-button-light,
+    .pish-items-footer > .visitor-button-light,
+    .pish-lines-toolbar > .pish-lines-refresh
+) {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--line) !important;
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    box-shadow: none !important;
+}
+.app-shell .page-content :is(
+    .visitor-modal-footer > .visitor-button-light,
+    .pish-items-footer > .visitor-button-light,
+    .pish-lines-toolbar > .pish-lines-refresh
+):hover:not(:disabled) {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--line) !important;
+}
+.app-shell .page-content .pish-lines-toolbar > .pish-lines-refresh {
+    min-width: 42px !important;
+    min-height: 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+}
+.app-shell .page-content .pish-lines-toolbar > .pish-lines-refresh svg {
+    color: var(--text) !important;
+    stroke: currentColor !important;
+}
+
 /* Proforma pagination: use the same visible dimensions and spacing as Create Havale. */
 .app-shell .page-content .pish-list-page .pish-pagination-summary {
     display: flex !important;
