@@ -52,7 +52,7 @@
         {
             <div class="visitor-table-wrap pish-list-table-wrap">
                 <table class="visitor-table pish-list-table">
-                    <thead><tr><th>ردیف</th><th>شماره پیش‌فاکتور</th><th>شرح پیش‌فاکتور</th><th>توضیحات</th><th>تاریخ پیش‌فاکتور</th><th>نوع پرداخت</th><th>نوع تحویل</th><th>وضعیت</th><th>وزن</th><th>حجم</th><th>نام مشتری</th><th>نام ویزیتور</th><th>مهلت تسویه</th><th>تخفیف</th><th>مبلغ پیش‌فاکتور / قابل پرداخت</th><th>سهم مالیات دارایی</th><th>سرجمع عوارض</th><th>عملیات</th></tr></thead>
+                    <thead><tr><th>ردیف</th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;PishFactorNo&quot;)">شماره پیش‌فاکتور<span>@SortIndicator("PishFactorNo")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;PishFactorDs&quot;)">شرح پیش‌فاکتور<span>@SortIndicator("PishFactorDs")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;Res6&quot;)">توضیحات<span>@SortIndicator("Res6")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;SodoorDate&quot;)">تاریخ پیش‌فاکتور<span>@SortIndicator("SodoorDate")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;NoePardakht&quot;)">نوع پرداخت<span>@SortIndicator("NoePardakht")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;NoeTahvil&quot;)">نوع تحویل<span>@SortIndicator("NoeTahvil")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;Status&quot;)">وضعیت<span>@SortIndicator("Status")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;Vazn&quot;)">وزن<span>@SortIndicator("Vazn")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;Hajm&quot;)">حجم<span>@SortIndicator("Hajm")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;MoshtariNo&quot;)">نام مشتری<span>@SortIndicator("MoshtariNo")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;VisitorDs&quot;)">نام ویزیتور<span>@SortIndicator("VisitorDs")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;VosoolTime&quot;)">مهلت تسویه<span>@SortIndicator("VosoolTime")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;TakhfifKol&quot;)">تخفیف<span>@SortIndicator("TakhfifKol")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;MablaghKol&quot;)">مبلغ پیش‌فاکتور / قابل پرداخت<span>@SortIndicator("MablaghKol")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;Maliat&quot;)">سهم مالیات دارایی<span>@SortIndicator("Maliat")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick="() => SortBy(&quot;AvarezKol&quot;)">سرجمع عوارض<span>@SortIndicator("AvarezKol")</span></button></th><th>عملیات</th></tr></thead>
                     <tbody>
                     @foreach (var factor in PagedFiltered)
                     {
@@ -255,8 +255,45 @@
     private List<Factor> PagedFiltered => Filtered.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
     private string? loadError, comboError, addLineError;
 
-    private List<Factor> Filtered => items.Where(x => x.Status == 1)
-        .OrderByDescending(x => x.PishFactorSN).ToList();
+    private string sortColumn = "PishFactorSN";
+    private bool sortAscending = false;
+    private List<Factor> Filtered
+    {
+        get
+        {
+            IEnumerable<Factor> query = items.Where(x => x.Status == 1);
+            IOrderedEnumerable<Factor> sorted = sortColumn switch
+            {
+                "PishFactorNo" => sortAscending ? query.OrderBy(x => Normalize(x.PishFactorNo), StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => Normalize(x.PishFactorNo), StringComparer.CurrentCultureIgnoreCase),
+                "PishFactorDs" => sortAscending ? query.OrderBy(x => x.PishFactorDs, StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => x.PishFactorDs, StringComparer.CurrentCultureIgnoreCase),
+                "Res6" => sortAscending ? query.OrderBy(x => x.Res6, StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => x.Res6, StringComparer.CurrentCultureIgnoreCase),
+                "SodoorDate" => sortAscending ? query.OrderBy(x => Normalize(x.SodoorDate), StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => Normalize(x.SodoorDate), StringComparer.CurrentCultureIgnoreCase),
+                "NoePardakht" => sortAscending ? query.OrderBy(x => Show(x.NoePardakhtTitle, LookupTitle(noePardakhts, x.NoePardakhtSN)), StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => Show(x.NoePardakhtTitle, LookupTitle(noePardakhts, x.NoePardakhtSN)), StringComparer.CurrentCultureIgnoreCase),
+                "NoeTahvil" => sortAscending ? query.OrderBy(x => Show(x.NoeTahvilTitle, LookupTitle(noeTahvil, x.NoeTahvilSN)), StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => Show(x.NoeTahvilTitle, LookupTitle(noeTahvil, x.NoeTahvilSN)), StringComparer.CurrentCultureIgnoreCase),
+                "Status" => sortAscending ? query.OrderBy(x => x.Status) : query.OrderByDescending(x => x.Status),
+                "Vazn" => sortAscending ? query.OrderBy(x => x.Vazn) : query.OrderByDescending(x => x.Vazn),
+                "Hajm" => sortAscending ? query.OrderBy(x => x.Hajm) : query.OrderByDescending(x => x.Hajm),
+                "MoshtariNo" => sortAscending ? query.OrderBy(x => x.MoshtariNo, StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => x.MoshtariNo, StringComparer.CurrentCultureIgnoreCase),
+                "VisitorDs" => sortAscending ? query.OrderBy(x => x.VisitorDs, StringComparer.CurrentCultureIgnoreCase) : query.OrderByDescending(x => x.VisitorDs, StringComparer.CurrentCultureIgnoreCase),
+                "VosoolTime" => sortAscending ? query.OrderBy(x => x.VosoolTime) : query.OrderByDescending(x => x.VosoolTime),
+                "TakhfifKol" => sortAscending ? query.OrderBy(x => x.TakhfifKol) : query.OrderByDescending(x => x.TakhfifKol),
+                "MablaghKol" => sortAscending ? query.OrderBy(x => x.MablaghKol ?? 0m) : query.OrderByDescending(x => x.MablaghKol ?? 0m),
+                "Maliat" => sortAscending ? query.OrderBy(x => x.Maliat) : query.OrderByDescending(x => x.Maliat),
+                "AvarezKol" => sortAscending ? query.OrderBy(x => x.AvarezKol) : query.OrderByDescending(x => x.AvarezKol),
+                _ => sortAscending ? query.OrderBy(x => x.PishFactorSN) : query.OrderByDescending(x => x.PishFactorSN)
+            };
+            return sorted.ToList();
+        }
+    }
+
+    private void SortBy(string column)
+    {
+        if (sortColumn == column) sortAscending = !sortAscending;
+        else { sortColumn = column; sortAscending = true; }
+        currentPage = 1;
+    }
+
+    private string SortIndicator(string column) => sortColumn != column ? "↕" : sortAscending ? "↑" : "↓";
 
     private void GoToPage(int page) => currentPage = Math.Clamp(page, 1, TotalPages);
     private void PreviousPage() => GoToPage(currentPage - 1);
