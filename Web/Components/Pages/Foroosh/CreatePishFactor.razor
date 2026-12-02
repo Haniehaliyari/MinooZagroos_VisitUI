@@ -57,7 +57,11 @@
                 </label>
                 <label class="visitor-field">
                     <span>شرح پیش‌فاکتور</span>
-                    <input @bind="form.PishFactorDs" maxlength="500" placeholder="شرح یا توضیح کوتاه پیش‌فاکتور" />
+                    <input @bind="form.PishFactorDs" maxlength="500" placeholder="شرح پیش‌فاکتور" />
+                </label>
+                <label class="visitor-field">
+                    <span>توضیحات</span>
+                    <input @bind="form.Res6" maxlength="1000" placeholder="توضیحات پیش‌فاکتور" />
                 </label>
                 <label class="visitor-field">
                     <span>نوع تحویل <b>*</b></span>
@@ -205,6 +209,7 @@
                 PishFactorSN = 0,
                 Identifire = 0,
                 PishFactorDs = form.PishFactorDs?.Trim(),
+                Res6 = form.Res6?.Trim(),
                 PishFactorNo = (string?)null,
                 NoePardakhtSN = payment,
                 NoeTahvilSN = delivery,
@@ -379,6 +384,7 @@
     {
         public string NoePardakhtSN { get; set; } = "";
         public string PishFactorDs { get; set; } = "";
+        public string Res6 { get; set; } = "";
         public string NoeTahvilSN { get; set; } = "";
         public string MoshtariInfoSN { get; set; } = "";
         public string VisitorSN { get; set; } = "";
