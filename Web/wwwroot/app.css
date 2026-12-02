@@ -1036,8 +1036,8 @@ body { font-size: 14px; }
 /* Same refresh-button footprint in distribution and sales lists/modals. */
 .app-shell .page-content :is(
     .havale-refresh-button, .all-havale-refresh,
-    .mamoor-toolbar-actions button:has(svg),
-    .visitor-toolbar-actions button:has(svg)
+    .mamoor-toolbar-actions button[title="بارگذاری مجدد"],
+    .visitor-toolbar-actions button[title="بارگذاری مجدد"]
 ) {
     width: 42px !important;
     min-width: 42px !important;
@@ -1120,7 +1120,7 @@ body { font-size: 14px; }
     ) { font-size: 14px !important; }
     .app-shell .page-content :is(
         .havale-refresh-button, .all-havale-refresh,
-        .mamoor-toolbar-actions button:has(svg),
-        .visitor-toolbar-actions button:has(svg)
+        .mamoor-toolbar-actions button[title="بارگذاری مجدد"],
+        .visitor-toolbar-actions button[title="بارگذاری مجدد"]
     ) { width: 42px !important; min-width: 42px !important; }
 }
