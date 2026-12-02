@@ -80,12 +80,23 @@
                     </tbody>
                 </table>
             </div>
-            <div class="visitor-table-footer">نمایش @PagedFiltered.Count از @Filtered.Count پیش‌فاکتور موقت</div>
-            <div class="pish-pagination">
-                <button type="button" class="visitor-button visitor-button-light" @onclick="PreviousPage" disabled="@(currentPage <= 1)">قبلی</button>
+            <div class="pish-pagination-summary">
+                <span>نمایش @PageStart تا @PageEnd از @Filtered.Count پیش‌فاکتور موقت</span>
                 <span>صفحه @currentPage از @TotalPages</span>
-                <button type="button" class="visitor-button visitor-button-light" @onclick="NextPage" disabled="@(currentPage >= TotalPages)">بعدی</button>
             </div>
+            <nav class="pish-pagination" aria-label="صفحه‌بندی پیش‌فاکتورها" dir="rtl">
+                <button type="button" class="pish-page-button pish-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                @foreach (var pageNumber in VisiblePages)
+                {
+                    <button @key="pageNumber" type="button" class="pish-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
+                }
+                @if (ShowLastPageShortcut)
+                {
+                    <span class="pish-page-ellipsis" aria-hidden="true">…</span>
+                    <button type="button" class="pish-page-button" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
+                }
+                <button type="button" class="pish-page-button pish-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            </nav>
         }
     </section>
 </div>
@@ -231,21 +242,25 @@
     private string dateTo = "";
     private int currentPage = 1;
     private int TotalPages => Math.Max(1, (int)Math.Ceiling(Filtered.Count / (double)PageSize));
+    private IEnumerable<int> VisiblePages => TotalPages <= 4
+        ? Enumerable.Range(1, TotalPages)
+        : currentPage <= 2
+            ? Enumerable.Range(1, 3)
+            : currentPage >= TotalPages - 1
+                ? Enumerable.Range(Math.Max(1, TotalPages - 2), 3)
+                : Enumerable.Range(currentPage - 1, 3);
+    private bool ShowLastPageShortcut => TotalPages > 4 && currentPage < TotalPages - 1;
+    private int PageStart => Filtered.Count == 0 ? 0 : (currentPage - 1) * PageSize + 1;
+    private int PageEnd => Math.Min(currentPage * PageSize, Filtered.Count);
     private List<Factor> PagedFiltered => Filtered.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
     private string? loadError, comboError, addLineError;
 
     private List<Factor> Filtered => items.Where(x => x.Status == 1)
         .OrderByDescending(x => x.PishFactorSN).ToList();
 
-    private void PreviousPage()
-    {
-        if (currentPage > 1) currentPage--;
-    }
-
-    private void NextPage()
-    {
-        if (currentPage < TotalPages) currentPage++;
-    }
+    private void GoToPage(int page) => currentPage = Math.Clamp(page, 1, TotalPages);
+    private void PreviousPage() => GoToPage(currentPage - 1);
+    private void NextPage() => GoToPage(currentPage + 1);
 
     private List<FactorLine> SelectedLines => selectedFactor is null ? [] :
         allLines.Where(x => x.PishFactorSN == selectedFactor.PishFactorSN)
