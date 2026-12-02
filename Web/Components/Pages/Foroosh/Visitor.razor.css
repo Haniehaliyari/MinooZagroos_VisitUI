@@ -1020,3 +1020,65 @@
 .visitor-sort-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 2px;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;white-space:nowrap;cursor:pointer}
 .visitor-sort-button span{font-size:11px;opacity:.72;min-width:12px}
 .visitor-sort-button:hover{color:var(--accent)}
+
+/* دکمه‌های مودال افزودن/ویرایش ویزیتور؛ هم‌شکل دکمه‌های مودال خودرو */
+.visitor-modal .visitor-modal-footer.mamoor-modal-footer {
+    min-height: 76px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 15px 30px;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 25px 25px;
+    background: color-mix(in srgb,var(--surface-soft) 48%,var(--surface));
+}
+
+.visitor-modal .visitor-modal-footer.mamoor-modal-footer > .mamoor-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 145px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: filter .16s,transform .16s,border-color .16s;
+}
+
+.visitor-modal .visitor-modal-footer.mamoor-modal-footer > .mamoor-button-light {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.visitor-modal .visitor-modal-footer.mamoor-modal-footer > .mamoor-button-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 7px 18px color-mix(in srgb,var(--accent) 25%,transparent);
+}
+
+.visitor-modal .visitor-modal-footer.mamoor-modal-footer > .mamoor-button:hover:not(:disabled) {
+    filter: brightness(.97);
+    transform: translateY(-1px);
+}
+
+.visitor-modal .visitor-modal-footer.mamoor-modal-footer > .mamoor-button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+@media (max-width: 600px) {
+    .visitor-modal .visitor-modal-footer.mamoor-modal-footer {
+        padding: 14px 18px;
+    }
+    .visitor-modal .visitor-modal-footer.mamoor-modal-footer > .mamoor-button {
+        min-width: 0;
+        flex: 1;
+    }
+}
