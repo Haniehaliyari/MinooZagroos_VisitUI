@@ -75,11 +75,16 @@
                 <section class="page-content">@Body</section>
             </CascadingValue>
         </CascadingValue>
+        <footer class="app-version-footer" aria-label="نسخه برنامه">
+            <span>نسخه</span>
+            <b dir="ltr">@AppVersion</b>
+        </footer>
     </main>
 </div>
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+    private const string AppVersion = "1.1.1.1";
     private string username = "کاربر";
     private string selectedTheme = "ocean";
     private bool isDark;
