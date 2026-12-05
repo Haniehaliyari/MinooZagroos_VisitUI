@@ -27,7 +27,13 @@ window.authCookie = {
             body: JSON.stringify({ username, password })
         });
         const result = await response.json().catch(() => ({}));
+
+        console.log(result);
+
         if (!response.ok) throw new Error(result.message || "ورود انجام نشد.");
+
+        console.log(response);
+
         return true;
     },
     logout: async () => {
