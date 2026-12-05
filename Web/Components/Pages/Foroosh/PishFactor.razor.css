@@ -1384,3 +1384,38 @@
         padding-left: 5px;
     }
 }
+
+
+/* وضعیت پیش‌فاکتور: دکمه‌های نهایی‌سازی و موقت‌سازی */
+.pish-row-actions .status-finalize,
+.pish-row-actions .status-temporary {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    flex: 0 0 36px;
+    border-radius: 9px;
+}
+.pish-row-actions .status-finalize { color: #198754; }
+.pish-row-actions .status-temporary { color: var(--accent); }
+.pish-row-actions .status-finalize:disabled,
+.pish-row-actions .status-temporary:disabled { opacity: .5; cursor: wait; }
+.pish-status-confirm-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin: 0 0 15px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.pish-status-confirm-loading .visitor-spinner {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+}
