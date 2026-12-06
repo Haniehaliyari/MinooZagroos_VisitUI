@@ -1099,16 +1099,19 @@
         var apiStatusCode = ReadNullableDecimal(root, "StatusCode", "statusCode");
         var apiError = ReadText(root,
             "ErrMsg", "errMsg", "ErrorMessage", "errorMessage",
-            "Message", "message", "Detail", "detail", "Title", "title");
+            "Detail", "detail", "Title", "title");
+        var apiMessage = ReadText(root, "Message", "message");
         var apiReason = ReadText(root, "Reason", "reason");
 
         if (!response.IsSuccessStatusCode || (apiStatusCode.HasValue && apiStatusCode.Value >= 400))
         {
             var errorMessage = !string.IsNullOrWhiteSpace(apiError)
                 ? apiError
-                : !string.IsNullOrWhiteSpace(apiReason)
-                    ? apiReason
-                    : $"خطای سرور (HTTP {(int)response.StatusCode}) رخ داد.";
+                : !string.IsNullOrWhiteSpace(apiMessage)
+                    ? apiMessage
+                    : !string.IsNullOrWhiteSpace(apiReason)
+                        ? apiReason
+                        : $"خطای سرور (HTTP {(int)response.StatusCode}) رخ داد.";
 
             throw new InvalidOperationException(errorMessage);
         }
@@ -1116,6 +1119,7 @@
         if (TryGet(root, "success", out var success) && success.ValueKind == JsonValueKind.False)
             throw new InvalidOperationException(
                 !string.IsNullOrWhiteSpace(apiError) ? apiError :
+                !string.IsNullOrWhiteSpace(apiMessage) ? apiMessage :
                 !string.IsNullOrWhiteSpace(apiReason) ? apiReason : "عملیات ناموفق بود.");
 
         if (TryGet(root, "isSuccess", out var isSuccess) && isSuccess.ValueKind == JsonValueKind.False)
