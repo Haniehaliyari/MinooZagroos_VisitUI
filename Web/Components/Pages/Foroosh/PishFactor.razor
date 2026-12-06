@@ -1085,16 +1085,47 @@
     }
     private static void EnsureSuccess(HttpResponseMessage response, string json)
     {
-        if (!response.IsSuccessStatusCode) throw new InvalidOperationException($"HTTP {(int)response.StatusCode}: {json}");
-        if (string.IsNullOrWhiteSpace(json)) return;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            if (!response.IsSuccessStatusCode)
+                throw new InvalidOperationException($"خطای سرور (HTTP {(int)response.StatusCode}) رخ داد.");
+            return;
+        }
+
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
+
+        // EndpointResult ممکن است با HTTP 200 برگردد، اما StatusCode داخل بدنه 500 باشد.
+        var apiStatusCode = ReadNullableDecimal(root, "StatusCode", "statusCode");
+        var apiError = ReadText(root,
+            "ErrMsg", "errMsg", "ErrorMessage", "errorMessage",
+            "Message", "message", "Detail", "detail", "Title", "title");
+        var apiReason = ReadText(root, "Reason", "reason");
+
+        if (!response.IsSuccessStatusCode || (apiStatusCode.HasValue && apiStatusCode.Value >= 400))
+        {
+            var errorMessage = !string.IsNullOrWhiteSpace(apiError)
+                ? apiError
+                : !string.IsNullOrWhiteSpace(apiReason)
+                    ? apiReason
+                    : $"خطای سرور (HTTP {(int)response.StatusCode}) رخ داد.";
+
+            throw new InvalidOperationException(errorMessage);
+        }
+
         if (TryGet(root, "success", out var success) && success.ValueKind == JsonValueKind.False)
-            throw new InvalidOperationException(ReadText(root, "message", "errMsg", "errorMessage") is string message && message != "" ? message : "عملیات ناموفق بود.");
+            throw new InvalidOperationException(
+                !string.IsNullOrWhiteSpace(apiError) ? apiError :
+                !string.IsNullOrWhiteSpace(apiReason) ? apiReason : "عملیات ناموفق بود.");
+
         if (TryGet(root, "isSuccess", out var isSuccess) && isSuccess.ValueKind == JsonValueKind.False)
-            throw new InvalidOperationException(ReadText(root, "message", "errMsg", "errorMessage"));
-        if (TryGet(root, "errMsg", out var error) && error.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(error.GetString()))
-            throw new InvalidOperationException(error.GetString()!);
+            throw new InvalidOperationException(
+                !string.IsNullOrWhiteSpace(apiError) ? apiError :
+                !string.IsNullOrWhiteSpace(apiReason) ? apiReason : "عملیات ناموفق بود.");
+
+        // بعضی پاسخ‌ها ErrMsg را بدون پرچم success برمی‌گردانند.
+        if (!string.IsNullOrWhiteSpace(apiError))
+            throw new InvalidOperationException(apiError);
     }
 
     private sealed class Lookup
