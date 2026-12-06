@@ -1419,3 +1419,31 @@
     height: 18px;
     border-width: 2px;
 }
+
+
+/* آیکون‌های معنادار برای نهایی‌سازی و موقت‌سازی پیش‌فاکتور */
+.pish-row-actions .status-finalize,
+.pish-row-actions .status-temporary {
+    border: 1px solid currentColor;
+    background: color-mix(in srgb, currentColor 7%, var(--surface));
+    transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.pish-row-actions .status-finalize:hover:not(:disabled) {
+    color: #fff;
+    border-color: #198754;
+    background: #198754;
+    box-shadow: 0 4px 11px rgba(25, 135, 84, .2);
+    transform: translateY(-1px);
+}
+.pish-row-actions .status-temporary:hover:not(:disabled) {
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 4px 11px color-mix(in srgb, var(--accent) 22%, transparent);
+    transform: translateY(-1px);
+}
+.pish-row-actions .status-finalize .pish-row-icon,
+.pish-row-actions .status-temporary .pish-row-icon {
+    width: 19px;
+    height: 19px;
+}
