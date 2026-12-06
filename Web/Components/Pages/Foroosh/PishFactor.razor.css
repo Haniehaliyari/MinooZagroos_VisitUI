@@ -1447,3 +1447,11 @@
     width: 19px;
     height: 19px;
 }
+
+
+/* پنجره موفقیت تغییر وضعیت پیش‌فاکتور */
+.pish-status-success-backdrop{z-index:1350;align-items:center;justify-content:center}
+.pish-status-success-dialog{width:min(92vw,440px);padding:30px;text-align:center}
+.pish-status-success-dialog h2{margin:12px 0 8px}
+.pish-status-success-dialog p{margin:0;line-height:2;color:var(--text)}
+.pish-status-success-dialog .visitor-modal-footer{justify-content:center;padding-top:20px}
