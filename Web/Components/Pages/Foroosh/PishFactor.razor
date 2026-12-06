@@ -257,6 +257,20 @@
     </div>
 }
 
+@if (!string.IsNullOrWhiteSpace(deleteSuccess))
+{
+    <div class="visitor-modal-backdrop pish-status-success-backdrop">
+        <section class="visitor-confirm-modal visitor-success-modal pish-status-success-dialog" role="dialog" aria-modal="true" aria-labelledby="pish-delete-success-title" dir="rtl">
+            <div class="visitor-success-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg></div>
+            <h2 id="pish-delete-success-title">حذف پیش‌فاکتور انجام شد</h2>
+            <p>@deleteSuccess</p>
+            <footer class="visitor-modal-footer">
+                <button type="button" class="visitor-button visitor-button-primary" @onclick="CloseDeleteSuccess">متوجه شدم</button>
+            </footer>
+        </section>
+    </div>
+}
+
 @if (!string.IsNullOrWhiteSpace(statusSuccess))
 {
     <div class="visitor-modal-backdrop pish-status-success-backdrop">
@@ -291,7 +305,7 @@
     private Factor? pendingStatusFactor;
     private byte pendingStatusValue;
     private string pendingStatusMessage = "";
-    private string? statusError, statusSuccess;
+    private string? statusError, statusSuccess, deleteSuccess;
     private bool showKalaOptions;
     private Factor? selectedFactor;
     private FactorLine? pendingDeleteLine;
@@ -629,6 +643,10 @@
                 showItemsModal = false;
                 selectedFactor = null;
             }
+
+            var factorNumber = FormatPishFactorNo(factor.PishFactorNo, factor.PishFactorSN);
+            var customerName = Show(factor.MoshtariNo);
+            deleteSuccess = $"پیش‌فاکتور شماره {factorNumber} برای مشتری «{customerName}» با موفقیت حذف شد.";
         }
         catch (Exception ex)
         {
@@ -677,6 +695,7 @@
     }
 
     private void CloseStatusSuccess() => statusSuccess = null;
+    private void CloseDeleteSuccess() => deleteSuccess = null;
 
     private async Task ChangePishFactorStatusAsync(Factor factor, byte newStatus, bool confirmWithoutTax = false)
     {
