@@ -128,7 +128,10 @@
             <div class="visitor-success-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg></div>
             <h2>پیش‌فاکتور ایجاد شد</h2>
             <p>سربرگ با موفقیت ثبت شد و پیش‌فاکتور در وضعیت موقت قرار گرفت. برای افزودن کالا، از فهرست پیش‌فاکتورها اقدام کنید.</p>
-            <footer class="visitor-modal-footer"><button type="button" class="visitor-button visitor-button-primary" @onclick="GoToList">بستن و رفتن به فهرست پیش‌فاکتورها</button></footer>
+            <footer class="visitor-modal-footer pish-create-success-actions">
+                <button type="button" class="visitor-button visitor-button-light" @onclick="StartAnotherPishFactor">ایجاد پیش‌فاکتور جدید</button>
+                <button type="button" class="visitor-button visitor-button-primary" @onclick="GoToList">رفتن به فهرست پیش‌فاکتورها</button>
+            </footer>
         </section>
     </div>
 }
@@ -231,6 +234,21 @@
         }
         catch (Exception ex) { pageError = "ثبت پیش‌فاکتور انجام نشد: " + ex.Message; }
         finally { saving = false; }
+    }
+
+    private void StartAnotherPishFactor()
+    {
+        showSuccess = false;
+        pageError = null;
+        form = new HeaderForm();
+        noePardakhtSearch = "";
+        noeTahvilSearch = "";
+        moshtariSearch = "";
+        visitorSearch = "";
+        form.NoePardakhtSN = "";
+        form.NoeTahvilSN = "";
+        form.MoshtariInfoSN = "";
+        form.VisitorSN = "";
     }
 
     private void GoToList() => Navigation.NavigateTo("/foroosh/pish-factor");
