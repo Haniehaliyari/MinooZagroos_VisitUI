@@ -40,7 +40,6 @@
 
         @if (!string.IsNullOrWhiteSpace(loadError)) { <div class="visitor-inline-error">@loadError</div> }
         @if (!string.IsNullOrWhiteSpace(statusError)) { <div class="visitor-inline-error">@statusError</div> }
-        @if (!string.IsNullOrWhiteSpace(statusSuccess)) { <div class="visitor-alert success">@statusSuccess</div> }
         @if (loading)
         {
             <div class="visitor-empty"><span class="visitor-spinner"></span><strong>در حال دریافت پیش‌فاکتورها...</strong></div>
@@ -253,6 +252,20 @@
             <footer class="visitor-modal-footer">
                 <button type="button" class="visitor-button visitor-button-light" @onclick="CancelChangeStatus" disabled="@changingStatus">انصراف</button>
                 <button type="button" class="visitor-button visitor-button-primary" @onclick="ConfirmChangeStatusAsync" disabled="@changingStatus">@(changingStatus ? "در حال انجام..." : "بله، ادامه بده")</button>
+            </footer>
+        </section>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(statusSuccess))
+{
+    <div class="visitor-modal-backdrop pish-status-success-backdrop">
+        <section class="visitor-confirm-modal visitor-success-modal pish-status-success-dialog" role="dialog" aria-modal="true" aria-labelledby="pish-status-success-title" dir="rtl">
+            <div class="visitor-success-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg></div>
+            <h2 id="pish-status-success-title">تغییر وضعیت انجام شد</h2>
+            <p>@statusSuccess</p>
+            <footer class="visitor-modal-footer">
+                <button type="button" class="visitor-button visitor-button-primary" @onclick="CloseStatusSuccess">متوجه شدم</button>
             </footer>
         </section>
     </div>
@@ -663,6 +676,8 @@
         await ChangePishFactorStatusAsync(factor, pendingStatusValue, confirmWithoutTax);
     }
 
+    private void CloseStatusSuccess() => statusSuccess = null;
+
     private async Task ChangePishFactorStatusAsync(Factor factor, byte newStatus, bool confirmWithoutTax = false)
     {
         if (changingStatus) return;
@@ -694,9 +709,10 @@
             }
 
             await LoadAllAsync();
+            var factorNumber = FormatPishFactorNo(factor.PishFactorNo, factor.PishFactorSN);
             statusSuccess = newStatus == 2
-                ? "پیش‌فاکتور با موفقیت نهایی شد."
-                : "پیش‌فاکتور با موفقیت موقت شد.";
+                ? $"پیش‌فاکتور شماره {factorNumber} با موفقیت نهایی شد."
+                : $"پیش‌فاکتور شماره {factorNumber} با موفقیت به وضعیت موقت بازگشت.";
         }
         catch (Exception ex)
         {
