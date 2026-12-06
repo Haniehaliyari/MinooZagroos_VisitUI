@@ -1183,3 +1183,9 @@
 .pish-combo-options button:hover{background:var(--surface-soft);color:var(--accent)}
 .pish-combo-options button small{color:var(--muted);font-size:10px}
 .pish-combo-empty{padding:12px 10px;color:var(--muted);font-size:11px;text-align:center}
+
+
+/* دکمه‌های پنجره ثبت موفق پیش‌فاکتور */
+.pish-create-success-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.pish-create-success-actions .visitor-button{min-width:175px}
+@media(max-width:560px){.pish-create-success-actions{flex-direction:column}.pish-create-success-actions .visitor-button{width:100%;min-width:0}}
