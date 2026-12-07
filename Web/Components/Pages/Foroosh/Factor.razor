@@ -147,22 +147,29 @@
     private string? loadError;
     private string searchText = "";
     private int currentPage = 1;
+    private string fromDateText = "";
+    private string toDateText = "";
+    private string? dateFilterError;
+    private string sortColumn = "SodoorDate";
+    private bool sortAscending;
 
     private List<FactorRow> Filtered
     {
         get
         {
             var term = Normalize(searchText);
-            if (string.IsNullOrWhiteSpace(term))
-                return items;
-
-            return items.Where(x => Normalize(string.Join(" ",
-                x.FactorDs, x.FactorNo, x.SanadSN, x.SanadNO, x.SanadDate,
-                x.SodoorDate, x.ShomarehSefaresh, x.NoeTahvilDs, x.StatusDs,
-                x.MoshtariInfo, x.VosoolTime, x.MablaghKol, x.TakhfifKol,
-                x.Avarez, x.Maliat, x.RezAvarez, x.CodeForm,
-                x.IsSanadeMali, x.DarkhastInfo, x.NoeDarkhastDs,
-                x.NoePardakhtDs, x.FactorSN)).Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+            IEnumerable<FactorRow> result = items;
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                result = result.Where(x => Normalize(string.Join(" ",
+                    x.FactorDs, x.FactorNo, x.SanadSN, x.SanadNO, x.SanadDate,
+                    x.SodoorDate, x.ShomarehSefaresh, x.NoeTahvilDs, x.StatusDs,
+                    x.MoshtariInfo, x.VosoolTime, x.MablaghKol, x.TakhfifKol,
+                    x.Avarez, x.Maliat, x.RezAvarez, x.CodeForm,
+                    x.IsSanadeMali, x.DarkhastInfo, x.NoeDarkhastDs,
+                    x.NoePardakhtDs, x.FactorSN)).Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+            return ApplySort(result).ToList();
         }
     }
 
@@ -175,7 +182,13 @@
     private IEnumerable<int> VisiblePages =>
         Enumerable.Range(Math.Max(1, Math.Min(currentPage - 2, TotalPages - 4)), Math.Min(5, TotalPages));
 
-    protected override async Task OnInitializedAsync() => await LoadAllAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        var today = PersianCompactDate(DateTime.Today);
+        fromDateText = today;
+        toDateText = today;
+        await LoadAllAsync();
+    }
 
     private async Task LoadAllAsync()
     {
