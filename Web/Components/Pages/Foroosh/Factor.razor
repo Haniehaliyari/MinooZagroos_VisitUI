@@ -27,22 +27,13 @@
     </header>
 
     <section class="visitor-panel factor-list-panel">
-        <div class="visitor-toolbar factor-list-toolbar">
-            <label class="factor-search">
-                <span>جستجو در فاکتورها</span>
-                <input type="search" value="@searchText" @oninput="OnSearchChanged"
-                       placeholder="شماره فاکتور، مشتری، شرح، سند انبار و ..." />
-            </label>
-            <div class="factor-toolbar-actions">
-                <span class="factor-count">تعداد فاکتورها: @items.Count.ToString("N0", PersianCulture)</span>
-                <button type="button" class="mamoor-button mamoor-button-light"
-                        title="بارگذاری مجدد" aria-label="بارگذاری مجدد"
-                        @onclick="LoadAllAsync" disabled="@loading">
-                    <svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" />
-                    </svg>
-                </button>
-            </div>
+        <div class="factor-filter-bar">
+            <label class="factor-date-field"><span>از تاریخ صدور</span><input type="text" inputmode="numeric" placeholder="1405/09/16" @bind="fromDateText" @bind:event="oninput" /></label>
+            <label class="factor-date-field"><span>تا تاریخ صدور</span><input type="text" inputmode="numeric" placeholder="1405/09/16" @bind="toDateText" @bind:event="oninput" /></label>
+            <button type="button" class="factor-filter-button" @onclick="ApplyDateFilterAsync" disabled="@loading">جستجوی تاریخ</button>
+            <button type="button" class="factor-reset-button" @onclick="ResetDateFilterAsync" disabled="@loading">امروز</button>
+            <label class="factor-search"><span>جستجو در فاکتورهای دریافت‌شده</span><input type="search" value="@searchText" @oninput="OnSearchChanged" placeholder="شماره فاکتور، مشتری، شرح، سند انبار و ..." /></label>
+            <div class="factor-toolbar-actions"><span class="factor-count">تعداد فاکتورها: @items.Count.ToString("N0", PersianCulture)</span><button type="button" class="mamoor-button mamoor-button-light" title="بارگذاری مجدد" aria-label="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" /></svg></button></div>
         </div>
 
         @if (!string.IsNullOrWhiteSpace(loadError))
@@ -72,27 +63,27 @@
                     <thead>
                         <tr>
                             <th>ردیف</th>
-                            <th>شرح فاکتور</th>
-                            <th>شماره فاکتور</th>
-                            <th>کد سیستمی سند انبار</th>
-                            <th>شماره سند انبار</th>
-                            <th>تاریخ سند انبار</th>
-                            <th>تاریخ صدور فاکتور</th>
-                            <th>شماره حواله</th>
-                            <th>نوع تحویل</th>
-                            <th>وضعیت</th>
-                            <th>مشتری</th>
-                            <th>مدت وصول</th>
-                            <th>مبلغ کل</th>
-                            <th>تخفیف کل</th>
-                            <th>عوارض</th>
-                            <th>مالیات</th>
-                            <th>سهم سازمان‌های غیره</th>
-                            <th>نوع فاکتور</th>
-                            <th>سند مالی</th>
-                            <th>درخواست</th>
-                            <th>نوع درخواست</th>
-                            <th>نوع پرداخت</th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("FactorDs")'>شرح فاکتور<span>@SortIndicator("FactorDs")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("FactorNo")'>شماره فاکتور<span>@SortIndicator("FactorNo")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("SanadSN")'>کد سیستمی سند انبار<span>@SortIndicator("SanadSN")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("SanadNO")'>شماره سند انبار<span>@SortIndicator("SanadNO")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("SanadDate")'>تاریخ سند انبار<span>@SortIndicator("SanadDate")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("SodoorDate")'>تاریخ صدور فاکتور<span>@SortIndicator("SodoorDate")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("ShomarehSefaresh")'>شماره حواله<span>@SortIndicator("ShomarehSefaresh")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("NoeTahvilDs")'>نوع تحویل<span>@SortIndicator("NoeTahvilDs")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("StatusDs")'>وضعیت<span>@SortIndicator("StatusDs")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("MoshtariInfo")'>مشتری<span>@SortIndicator("MoshtariInfo")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("VosoolTime")'>مدت وصول<span>@SortIndicator("VosoolTime")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("MablaghKol")'>مبلغ کل<span>@SortIndicator("MablaghKol")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("TakhfifKol")'>تخفیف کل<span>@SortIndicator("TakhfifKol")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("Avarez")'>عوارض<span>@SortIndicator("Avarez")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("Maliat")'>مالیات<span>@SortIndicator("Maliat")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("RezAvarez")'>سهم سازمان‌های غیره<span>@SortIndicator("RezAvarez")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("CodeForm")'>نوع فاکتور<span>@SortIndicator("CodeForm")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("IsSanadeMali")'>سند مالی<span>@SortIndicator("IsSanadeMali")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("DarkhastInfo")'>درخواست<span>@SortIndicator("DarkhastInfo")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("NoeDarkhastDs")'>نوع درخواست<span>@SortIndicator("NoeDarkhastDs")</span></button></th>
+                            <th><button type="button" class="factor-sort-button" @onclick='() => SortBy("NoePardakhtDs")'>نوع پرداخت<span>@SortIndicator("NoePardakhtDs")</span></button></th>
                         </tr>
                     </thead>
                     <tbody>
