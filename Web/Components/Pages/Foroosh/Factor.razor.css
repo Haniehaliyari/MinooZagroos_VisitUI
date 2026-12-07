@@ -12,7 +12,10 @@
 .factor-table tbody td{font-size:11px;border-bottom:1px solid var(--line)}
 .factor-table tbody tr:last-child td{border-bottom:0}
 .factor-table tbody tr:hover{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
-.factor-table .factor-description-cell,.factor-table .factor-customer-cell{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.factor-table .factor-description-cell{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.factor-table .factor-customer-heading,.factor-table .factor-customer-cell{width:360px;min-width:360px;max-width:360px}
+.factor-table .factor-customer-heading{white-space:nowrap}
+.factor-table .factor-customer-cell{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.8}
 .factor-table .factor-number-cell{font-weight:800;color:var(--accent);direction:ltr}
 .factor-table .factor-money-cell{font-variant-numeric:tabular-nums}
 .factor-financial-flag{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800}
