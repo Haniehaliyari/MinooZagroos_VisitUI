@@ -690,3 +690,10 @@
 .sales-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
 @media(max-width:600px){.sales-page-pagination-summary{flex-wrap:wrap}.sales-page-pagination{gap:4px}.sales-page-page-button{min-width:32px;height:33px;padding:0 8px}.sales-page-page-arrow{width:32px}}
 .sales-page-page-arrow{font-size:20px;font-weight:700;line-height:1;}
+
+/* Keep all ten paged vehicle rows visible without an inner vertical scrollbar. */
+.mamoor-table-wrap{max-height:none;overflow-x:auto;overflow-y:visible}
+.mamoor-table thead th{padding:8px 8px;font-size:10px;line-height:1.25}
+.mamoor-table tbody td{padding:6px 8px;font-size:10px;line-height:1.35}
+.mamoor-table tbody tr{height:36px}
+.mamoor-page{padding-bottom:18px}
