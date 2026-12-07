@@ -1456,3 +1456,10 @@
 .pish-status-success-dialog p{margin:0;line-height:2;color:var(--text)}
 .pish-status-success-dialog .visitor-modal-footer{justify-content:center;padding-top:20px}
 .pish-page-arrow{font-size:20px;font-weight:700;line-height:1;}
+
+/* Keep all ten paged proforma rows visible without an inner vertical scrollbar. */
+.pish-list-table-wrap{max-height:none;overflow-x:auto;overflow-y:visible}
+.pish-list-table thead th{padding:8px 7px;font-size:10px;line-height:1.25}
+.pish-list-table tbody td{padding:6px 7px;font-size:10px;line-height:1.35}
+.pish-list-table tbody tr{height:36px}
+.pish-list-page{padding-bottom:18px}
