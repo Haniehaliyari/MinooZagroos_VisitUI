@@ -40,6 +40,10 @@
         {
             <div class="visitor-inline-error">@loadError</div>
         }
+        @if (!string.IsNullOrWhiteSpace(dateFilterError))
+        {
+            <div class="visitor-inline-error">@dateFilterError</div>
+        }
 
         @if (loading)
         {
@@ -233,10 +237,106 @@
         }
     }
 
+    private async Task ApplyDateFilterAsync()
+    {
+        currentPage = 1;
+        await LoadAllAsync();
+    }
+
+    private async Task ResetDateFilterAsync()
+    {
+        var today = PersianCompactDate(DateTime.Today);
+        fromDateText = today;
+        toDateText = today;
+        currentPage = 1;
+        await LoadAllAsync();
+    }
+
     private void OnSearchChanged(ChangeEventArgs args)
     {
         searchText = args.Value?.ToString() ?? "";
         currentPage = 1;
+    }
+
+    private void SortBy(string column)
+    {
+        if (sortColumn == column) sortAscending = !sortAscending;
+        else { sortColumn = column; sortAscending = true; }
+        currentPage = 1;
+    }
+
+    private string SortIndicator(string column) =>
+        sortColumn != column ? "↕" : sortAscending ? "↑" : "↓";
+
+    private IEnumerable<FactorRow> ApplySort(IEnumerable<FactorRow> source)
+    {
+        var property = typeof(FactorRow).GetProperty(sortColumn);
+        if (property == null) return source;
+
+        var comparer = Comparer<object?>.Create((left, right) =>
+        {
+            if (ReferenceEquals(left, right)) return 0;
+            if (left == null) return -1;
+            if (right == null) return 1;
+            if (left is string ls && right is string rs)
+            {
+                if (sortColumn is nameof(FactorRow.FactorNo) or nameof(FactorRow.SanadSN) or nameof(FactorRow.SanadNO))
+                {
+                    var leftNumeric = decimal.TryParse(Normalize(ls), NumberStyles.Any, CultureInfo.InvariantCulture, out var ln);
+                    var rightNumeric = decimal.TryParse(Normalize(rs), NumberStyles.Any, CultureInfo.InvariantCulture, out var rn);
+                    if (leftNumeric && rightNumeric) return ln.CompareTo(rn);
+                }
+                return string.Compare(ls, rs, StringComparison.CurrentCulture);
+            }
+            return left is IComparable comparable ? comparable.CompareTo(right) : 0;
+        });
+
+        var ordered = source.OrderBy(x => property.GetValue(x), comparer);
+        return sortAscending ? ordered : ordered.Reverse();
+    }
+
+    private bool TryGetDateRange(out string fromDate, out string toDate, out string error)
+    {
+        fromDate = toDate = error = "";
+        if (!TryParsePersianDate(fromDateText, out var from) ||
+            !TryParsePersianDate(toDateText, out var to))
+        {
+            error = "تاریخ‌ها را به فرمت شمسی مانند 1405/09/16 وارد کنید.";
+            return false;
+        }
+        if (from.Date > to.Date)
+        {
+            error = "تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.";
+            return false;
+        }
+        fromDate = PersianCompactDate(from);
+        toDate = PersianCompactDate(to);
+        return true;
+    }
+
+    private static bool TryParsePersianDate(string? value, out DateTime date)
+    {
+        date = default;
+        var digits = Normalize(value).Replace("/", "").Replace("-", "").Replace(".", "").Replace(" ", "");
+        if (digits.Length != 8 ||
+            !int.TryParse(digits[..4], out var year) ||
+            !int.TryParse(digits.Substring(4, 2), out var month) ||
+            !int.TryParse(digits.Substring(6, 2), out var day))
+            return false;
+        try
+        {
+            date = new PersianCalendar().ToDateTime(year, month, day, 0, 0, 0, 0);
+            return true;
+        }
+        catch { return false; }
+    }
+
+    private static string PersianCompactDate(DateTime date)
+    {
+        var calendar = new PersianCalendar();
+        return calendar.GetYear(date).ToString("0000") +
+               calendar.GetMonth(date).ToString("00") +
+               calendar.GetDayOfMonth(date).ToString("00");
     }
 
     private void GoToPage(int page) => currentPage = Math.Clamp(page, 1, TotalPages);
