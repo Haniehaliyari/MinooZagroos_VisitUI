@@ -99,7 +99,7 @@
                                 <td class="factor-description-cell">@Show(factor.FactorDs)</td>
                                 <td class="factor-number-cell">@Show(factor.FactorNo)</td>
                                 <td>@FormatNumber(factor.SanadSN)</td>
-                                <td>@FormatNumber(factor.SanadNO)</td>
+                                <td>@Show(factor.SanadNO)</td>
                                 <td>@DisplayPersianDate(factor.SanadDate)</td>
                                 <td>@DisplayPersianDate(factor.SodoorDate)</td>
                                 <td>@Show(factor.ShomarehSefaresh)</td>
@@ -374,7 +374,7 @@
         FactorSN = ReadDecimal(element, "FactorSN"),
         FactorDs = ReadText(element, "FactorDs"),
         FactorNo = ReadText(element, "FactorNo"),
-        SanadSN = ReadText(element, "SanadSN"),
+        SanadSN = ReadNullableDecimal(element, "SanadSN"),
         SanadNO = ReadText(element, "SanadNO"),
         SanadDate = ReadText(element, "SanadDate"),
         SodoorDate = ReadText(element, "SodoorDate"),
@@ -540,7 +540,7 @@
         public decimal FactorSN { get; set; }
         public string FactorDs { get; set; } = "";
         public string FactorNo { get; set; } = "";
-        public string SanadSN { get; set; } = "";
+        public decimal SanadSN { get; set; }
         public string SanadNO { get; set; } = "";
         public string SanadDate { get; set; } = "";
         public string SodoorDate { get; set; } = "";
