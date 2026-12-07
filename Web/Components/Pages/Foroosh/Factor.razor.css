@@ -387,3 +387,10 @@
 .factor-page-button.active{box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 20%,transparent)}
 .factor-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
 .factor-page-arrow{font-size:20px;font-weight:700;line-height:1;}
+
+/* Ten factor rows fit naturally; do not create an inner vertical scroll area. */
+.factor-table-wrap{max-height:none;overflow-x:auto;overflow-y:visible}
+.factor-table thead th{padding:7px 8px;font-size:10px;line-height:1.2}
+.factor-table tbody td{padding:6px 8px;font-size:10px;line-height:1.3}
+.factor-table tbody tr{height:35px}
+.factor-list-page{padding-bottom:16px}
