@@ -138,7 +138,7 @@
                 <span>صفحه @currentPage از @TotalPages</span>
             </div>
             <nav class="factor-pagination" aria-label="صفحه‌بندی فاکتورها" dir="ltr">
-                <button type="button" class="factor-page-button factor-page-arrow" @onclick="PreviousPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه قبل">&lt;</button>
+                <button type="button" class="factor-page-button factor-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل">&lt;</button>
                 @foreach (var pageNumber in VisiblePages)
                 {
                     <button @key="pageNumber" type="button" class="factor-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
@@ -148,7 +148,7 @@
                     <span class="factor-page-ellipsis" aria-hidden="true">…</span>
                     <button type="button" class="factor-page-button" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
                 }
-                <button type="button" class="factor-page-button factor-page-arrow" @onclick="NextPage" disabled="@(currentPage <= 1)" aria-label="صفحه بعد">&gt;</button>
+                <button type="button" class="factor-page-button factor-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد">&gt;</button>
             </nav>
         }
     </section>
