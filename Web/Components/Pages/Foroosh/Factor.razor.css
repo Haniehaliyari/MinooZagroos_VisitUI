@@ -394,3 +394,11 @@
 .factor-table tbody td{padding:6px 8px;font-size:10px;line-height:1.3}
 .factor-table tbody tr{height:35px}
 .factor-list-page{padding-bottom:16px}
+
+/* Keep factor pagination arrows in the same visual order as the other lists. */
+.factor-pagination{direction:ltr!important;flex-direction:row!important;unicode-bidi:isolate}
+.factor-pagination .factor-page-arrow:first-child{order:0}
+.factor-pagination .factor-page-button:not(.factor-page-arrow),
+.factor-pagination .factor-page-ellipsis{order:1}
+.factor-pagination .factor-page-arrow:last-child{order:2}
+.factor-pagination .factor-page-arrow{direction:ltr;unicode-bidi:isolate}
