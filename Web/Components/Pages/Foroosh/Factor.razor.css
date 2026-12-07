@@ -254,3 +254,131 @@
     .factor-list-page .havale-date-filter-actions{width:100%}
     .factor-list-page .havale-date-filter-actions .visitor-button-light{flex:1}
 }
+
+/* همسان‌سازی کامل کنترل‌های نوار فیلتر با صفحه پیش‌فاکتورها */
+.factor-list-page .visitor-panel{
+    box-sizing:border-box;
+    border:1px solid var(--line);
+    border-radius:17px;
+    background:var(--surface);
+    box-shadow:0 5px 20px color-mix(in srgb,var(--text) 4%,transparent);
+}
+.factor-list-page .visitor-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:19px;
+}
+.factor-list-page .visitor-count{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:36px;
+    padding:8px 14px;
+    border:1px solid color-mix(in srgb,var(--accent) 12%,var(--line));
+    border-radius:20px;
+    background:var(--surface-soft);
+    color:var(--muted);
+    font-size:12px;
+    font-weight:750;
+    white-space:nowrap;
+}
+.factor-list-page .visitor-button{
+    box-sizing:border-box;
+    min-height:43px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:0 16px;
+    border:1px solid transparent;
+    border-radius:10px;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:800;
+    line-height:1;
+    cursor:pointer;
+    transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease;
+}
+.factor-list-page .visitor-button:hover:not(:disabled){
+    filter:brightness(.97);
+    transform:translateY(-1px);
+}
+.factor-list-page .visitor-button:focus-visible{
+    outline:3px solid color-mix(in srgb,var(--accent) 25%,transparent);
+    outline-offset:2px;
+}
+.factor-list-page .visitor-button:disabled{
+    opacity:.55;
+    cursor:wait;
+    transform:none;
+    box-shadow:none;
+}
+.factor-list-page .visitor-button-primary{
+    border-color:var(--accent);
+    background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 76%,#1685b8));
+    color:#fff;
+    box-shadow:0 6px 15px color-mix(in srgb,var(--accent) 24%,transparent);
+}
+.factor-list-page .visitor-button-primary:hover:not(:disabled){
+    filter:brightness(1.06);
+    box-shadow:0 8px 19px color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.factor-list-page .visitor-button-light{
+    border-color:var(--line);
+    background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface-soft) 55%,var(--surface)));
+    color:var(--text);
+    box-shadow:0 2px 6px color-mix(in srgb,var(--text) 5%,transparent);
+}
+.factor-list-page .visitor-button-light:hover:not(:disabled){
+    border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+    background:color-mix(in srgb,var(--accent) 7%,var(--surface));
+    color:var(--accent);
+    box-shadow:0 5px 12px color-mix(in srgb,var(--accent) 10%,transparent);
+}
+.factor-list-page .havale-date-filter-actions{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+.factor-list-page .havale-filter-icon-button{
+    width:46px;
+    min-width:46px;
+    height:44px;
+    min-height:44px;
+    padding:0;
+    border-radius:11px;
+}
+.factor-list-page .havale-filter-icon-button svg{
+    width:20px;
+    height:20px;
+    display:block;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.9;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.factor-list-page .havale-date-filter>label{
+    gap:8px;
+    font-size:12px;
+    font-weight:800;
+}
+.factor-list-page .havale-date-filter>label input{
+    height:46px;
+    border-radius:11px;
+    font-size:13px;
+    font-weight:700;
+    transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.factor-list-page .havale-date-filter>label input:hover{
+    border-color:color-mix(in srgb,var(--accent) 35%,var(--line));
+}
+@media(max-width:760px){
+    .factor-list-page .visitor-toolbar{align-items:stretch;flex-direction:column}
+    .factor-list-page .visitor-count{align-self:flex-start}
+    .factor-list-page .havale-date-filter-actions{align-items:stretch}
+    .factor-list-page .havale-date-filter-actions .visitor-button-light{flex:1}
+}
+
