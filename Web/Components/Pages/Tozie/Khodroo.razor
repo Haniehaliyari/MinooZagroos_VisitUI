@@ -216,7 +216,14 @@
     }
 
 
-    private List<VehicleItem> PagedItems => FilteredItems.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+    private List<VehicleItem> PagedItems
+    {
+        get
+        {
+            currentPage = Math.Min(currentPage, TotalPages);
+            return FilteredItems.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+        }
+    }
     private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredItems.Count / (double)PageSize));
     private int PageStart => FilteredItems.Count == 0 ? 0 : (currentPage - 1) * PageSize + 1;
     private int PageEnd => Math.Min(currentPage * PageSize, FilteredItems.Count);
