@@ -179,3 +179,78 @@
 @media(prefers-reduced-motion:reduce){
     .factor-list-page .hero-3d-art *{animation:none!important}
 }
+
+
+/* نوار فیلتر فاکتورها هماهنگ با فهرست پیش‌فاکتورها */
+.factor-list-page .factor-filter-bar{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:19px;
+}
+.factor-list-page .havale-date-filter{
+    display:flex;
+    align-items:flex-end;
+    flex:1;
+    gap:12px;
+    min-width:0;
+}
+.factor-list-page .havale-date-filter>label{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:165px;
+    color:var(--text);
+    font-size:11px;
+    font-weight:750;
+}
+.factor-list-page .havale-date-filter>label input{
+    box-sizing:border-box;
+    width:100%;
+    height:44px;
+    padding:0 12px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--surface);
+    color:var(--text);
+    font:inherit;
+    font-size:12px;
+    direction:rtl;
+    text-align:center;
+    outline:none;
+}
+.factor-list-page .havale-date-filter>label input:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent);
+}
+.factor-list-page .havale-date-filter>label input::placeholder{color:var(--muted);opacity:.8}
+.factor-list-page .havale-date-filter-actions{display:flex;align-items:center;gap:8px}
+.factor-list-page .havale-filter-icon-button{
+    box-sizing:border-box;
+    width:44px;
+    min-width:44px;
+    height:44px;
+    min-height:44px;
+    padding:0;
+}
+.factor-list-page .havale-filter-icon-button svg{
+    display:block;
+    width:20px;
+    height:20px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.8;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.factor-list-page .visitor-toolbar-actions{display:flex;align-items:center;gap:9px}
+.factor-list-page .visitor-count{white-space:nowrap}
+@media(max-width:760px){
+    .factor-list-page .factor-filter-bar{align-items:stretch;flex-direction:column}
+    .factor-list-page .havale-date-filter{align-items:stretch;flex-direction:column}
+    .factor-list-page .havale-date-filter>label{min-width:0}
+    .factor-list-page .havale-date-filter-actions{width:100%}
+    .factor-list-page .havale-date-filter-actions .visitor-button-light{flex:1}
+}
