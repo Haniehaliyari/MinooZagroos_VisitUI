@@ -40,7 +40,7 @@
         <div class="mamoor-toolbar">
             <div class="mamoor-search-wrap">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-                <input class="mamoor-search" placeholder="جستجو بر اساس نام یا سرپرست..." @bind="searchText" @bind:event="oninput" />
+                <input class="mamoor-search" placeholder="جستجو بر اساس نام یا سرپرست..." @bind="searchText" @bind:event="oninput" @bind:after="ResetPage" />
             </div>
             <div class="mamoor-toolbar-actions">
                 <span class="mamoor-count">@FilteredItems.Count مأمور</span>
@@ -89,10 +89,10 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in FilteredItems)
+                        @foreach (var item in PagedItems)
                         {
                             <tr @key="item.MamoorPakhshSN">
-                                <td class="mamoor-row-number">@((FilteredItems.IndexOf(item) + 1).ToString("00"))</td>
+                                <td class="mamoor-row-number">@((currentPage - 1) * PageSize + PagedItems.IndexOf(item) + 1)</td>
                                 <td><strong class="mamoor-person-name">@Display(item.MamoorPakhshDS)</strong><small class="mamoor-subline">@(string.IsNullOrWhiteSpace(item.MamoorPakhshNO) ? "بدون شماره ثبت‌شده" : $"کد: {item.MamoorPakhshNO}")</small></td>
                                 <td>@Display(item.SarparastTitle)</td>
                                 <td><span class="mamoor-status @(item.MamoorPakhshStatus == 1 ? "active" : "inactive")"><i></i>@(item.MamoorPakhshStatus == 1 ? "فعال" : "غیرفعال")</span></td>
@@ -111,7 +111,24 @@
                     </tbody>
                 </table>
             </div>
-            <div class="mamoor-table-footer"><span>نمایش @FilteredItems.Count از @items.Count مأمور پخش</span><span>اطلاعات از سامانه دریافت می‌شود</span></div>
+            <div class="mamoor-table-footer"><span>نمایش @PageStart تا @PageEnd از @FilteredItems.Count مأمور پخش</span><span>اطلاعات از سامانه دریافت می‌شود</span></div>
+            <div class="sales-page-pagination-summary">
+                <span>نمایش @PageStart تا @PageEnd از @FilteredItems.Count مأمور پخش</span>
+                <span>صفحه @currentPage از @TotalPages</span>
+            </div>
+            <nav class="sales-page-pagination" aria-label="صفحه‌بندی مأمور پخش" dir="rtl">
+                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                @foreach (var pageNumber in VisiblePages)
+                {
+                    <button @key="pageNumber" type="button" class="sales-page-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
+                }
+                @if (ShowLastPageShortcut)
+                {
+                    <span class="sales-page-ellipsis" aria-hidden="true">…</span>
+                    <button type="button" class="sales-page-page-button" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
+                }
+                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            </nav>
         }
     </section>
 </div>
@@ -215,6 +232,8 @@
     private const string SarparastEndpoint = "api/v1/SarparastPakhsh/GetSarparastPakhshByCombo";
     private const decimal FixedVahedeTejariSN = 230034.935m;
 
+    private const int PageSize = 10;
+    private int currentPage = 1;
     private readonly List<MamoorItem> items = [];
     private readonly List<LookupItem> sarparasts = [];
     private MamoorForm form = new();
@@ -247,10 +266,23 @@
         }
     }
 
+
+    private List<MamoorItem> PagedItems => FilteredItems.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredItems.Count / (double)PageSize));
+    private int PageStart => FilteredItems.Count == 0 ? 0 : (currentPage - 1) * PageSize + 1;
+    private int PageEnd => Math.Min(currentPage * PageSize, FilteredItems.Count);
+    private IEnumerable<int> VisiblePages => TotalPages <= 4 ? Enumerable.Range(1, TotalPages) : currentPage <= 2 ? Enumerable.Range(1, 3) : currentPage >= TotalPages - 1 ? Enumerable.Range(Math.Max(1, TotalPages - 2), 3) : Enumerable.Range(currentPage - 1, 3);
+    private bool ShowLastPageShortcut => TotalPages > 4 && currentPage < TotalPages - 1;
+    private void ResetPage() => currentPage = 1;
+    private void GoToPage(int page) => currentPage = Math.Clamp(page, 1, TotalPages);
+    private void NextPage() => GoToPage(currentPage + 1);
+    private void PreviousPage() => GoToPage(currentPage - 1);
+
     private void ToggleMamoorSort(string column)
     {
         if (mamoorSortColumn == column) mamoorSortAscending = !mamoorSortAscending;
         else { mamoorSortColumn = column; mamoorSortAscending = true; }
+        currentPage = 1;
     }
 
     private string MamoorSortIndicator(string column) => mamoorSortColumn != column ? "↕" : mamoorSortAscending ? "↑" : "↓";
