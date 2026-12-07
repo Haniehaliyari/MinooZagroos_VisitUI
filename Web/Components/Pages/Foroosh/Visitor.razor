@@ -17,7 +17,7 @@
     </header>
     <section class="visitor-panel">
         <div class="visitor-toolbar">
-            <div class="visitor-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input class="visitor-search" placeholder="جستجو بر اساس نام، نام خانوادگی، کد ملی یا موبایل..." @bind="searchText" @bind:event="oninput"/></div>
+            <div class="visitor-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input class="visitor-search" placeholder="جستجو بر اساس نام، نام خانوادگی، کد ملی یا موبایل..." @bind="searchText" @bind:event="oninput" @bind:after="ResetPage"/></div>
             <div class="visitor-toolbar-actions">
                 <span class="visitor-count">@FilteredItems.Count ویزیتور</span>
                 <button type="button" class="mamoor-button mamoor-button-light visitor-refresh-button" title="بارگذاری مجدد" aria-label="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading">
@@ -35,8 +35,8 @@
         else {
         <div class="visitor-table-wrap"><table class="visitor-table">
             <thead><tr><th>ردیف</th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("FullName")'>نام و نام خانوادگی<span>@SortIndicator("FullName")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("Father")'>نام پدر<span>@SortIndicator("Father")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("Status")'>وضعیت<span>@SortIndicator("Status")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("OzviyatDate")'>تاریخ عضویت<span>@SortIndicator("OzviyatDate")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("MblPhone")'>موبایل<span>@SortIndicator("MblPhone")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("MeliNo")'>کد ملی<span>@SortIndicator("MeliNo")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("IsMasirVisit")'>مسیر ویزیت<span>@SortIndicator("IsMasirVisit")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("IsVisitDigita")'>ویزیت دیجیتال<span>@SortIndicator("IsVisitDigita")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("KarmandDs")'>نام کارمند<span>@SortIndicator("KarmandDs")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("DaftarForooshDs")'>دفتر فروش<span>@SortIndicator("DaftarForooshDs")</span></button></th><th><button type="button" class="visitor-sort-button" @onclick='() => SortBy("NoeVisitorDs")'>نوع ویزیتور<span>@SortIndicator("NoeVisitorDs")</span></button></th><th>عملیات</th></tr></thead>
-            <tbody>@foreach (var item in FilteredItems) {
-                <tr @key="item.VisitorSN"><td class="visitor-row-number">@((FilteredItems.IndexOf(item)+1).ToString("00"))</td>
+            <tbody>@foreach (var item in PagedItems) {
+                <tr @key="item.VisitorSN"><td class="visitor-row-number">@((currentPage - 1) * PageSize + PagedItems.IndexOf(item) + 1)</td>
                 <td><strong class="visitor-person-name">@Display(item.Name) @Display(item.Family)</strong><small class="visitor-subline">کد : @Display(item.VisitorNo)</small></td><td>@Display(item.Father)</td>
                 <td><span class="visitor-status @(item.Status == 1 ? "active" : "inactive")"><i></i>@(item.Status == 1 ? "فعال" : "غیرفعال")</span></td>
                 <td>@DisplayJalaliDate(item.OzviyatDate)</td><td>@Display(item.MblPhone)</td><td>@Display(item.MeliNo)</td>
@@ -45,7 +45,24 @@
                 <td>@Display(item.KarmandDs)</td><td>@DaftarDisplay(item)</td><td>@VisitorTypeDisplay(item)</td>
                 <td><div class="visitor-row-actions"><button type="button" class="visitor-row-action edit" title="ویرایش" aria-label="ویرایش" @onclick="() => OpenEdit(item)"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="visitor-row-action delete" title="حذف" aria-label="حذف" @onclick="() => AskDelete(item)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/></svg></button></div></td></tr>
             }</tbody>
-        </table></div><div class="visitor-table-footer">نمایش @FilteredItems.Count از @items.Count ویزیتور</div>
+        </table></div><div class="visitor-table-footer">نمایش @PageStart تا @PageEnd از @FilteredItems.Count ویزیتور</div>
+            <div class="sales-page-pagination-summary">
+                <span>نمایش @PageStart تا @PageEnd از @FilteredItems.Count ویزیتور</span>
+                <span>صفحه @currentPage از @TotalPages</span>
+            </div>
+            <nav class="sales-page-pagination" aria-label="صفحه‌بندی ویزیتور" dir="rtl">
+                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                @foreach (var pageNumber in VisiblePages)
+                {
+                    <button @key="pageNumber" type="button" class="sales-page-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
+                }
+                @if (ShowLastPageShortcut)
+                {
+                    <span class="sales-page-ellipsis" aria-hidden="true">…</span>
+                    <button type="button" class="sales-page-page-button" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
+                }
+                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            </nav>
         }
     </section>
 </div>
@@ -80,6 +97,8 @@
 
 @code {
     private const string AllEndpoint = "api/v1/Visitor/GetAllVisitor";
+    private const int PageSize = 10;
+    private int currentPage = 1;
     private const string CreateEndpoint = "api/v1/Visitor/CreateVisitor";
     private const string UpdateEndpoint = "api/v1/Visitor/UpdateVisitor";
     private const string DeleteEndpoint = "api/v1/Visitor/DeleteVisitor";
@@ -122,10 +141,23 @@
         }
     }
 
+
+    private List<VisitorItem> PagedItems => FilteredItems.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredItems.Count / (double)PageSize));
+    private int PageStart => FilteredItems.Count == 0 ? 0 : (currentPage - 1) * PageSize + 1;
+    private int PageEnd => Math.Min(currentPage * PageSize, FilteredItems.Count);
+    private IEnumerable<int> VisiblePages => TotalPages <= 4 ? Enumerable.Range(1, TotalPages) : currentPage <= 2 ? Enumerable.Range(1, 3) : currentPage >= TotalPages - 1 ? Enumerable.Range(Math.Max(1, TotalPages - 2), 3) : Enumerable.Range(currentPage - 1, 3);
+    private bool ShowLastPageShortcut => TotalPages > 4 && currentPage < TotalPages - 1;
+    private void ResetPage() => currentPage = 1;
+    private void GoToPage(int page) => currentPage = Math.Clamp(page, 1, TotalPages);
+    private void NextPage() => GoToPage(currentPage + 1);
+    private void PreviousPage() => GoToPage(currentPage - 1);
+
     private void SortBy(string column)
     {
         if (sortColumn == column) sortAscending = !sortAscending;
         else { sortColumn = column; sortAscending = true; }
+        currentPage = 1;
     }
 
     private string SortIndicator(string column) => sortColumn != column ? "↕" : sortAscending ? "↑" : "↓";
