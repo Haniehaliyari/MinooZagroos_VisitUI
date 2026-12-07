@@ -27,15 +27,25 @@
     </header>
 
     <section class="visitor-panel factor-list-panel">
-        <div class="factor-filter-bar">
-            <label class="factor-date-field"><span>از تاریخ صدور</span><input type="text" inputmode="numeric" placeholder="1405/09/16" @bind="fromDateText" @bind:event="oninput" /></label>
-            <label class="factor-date-field"><span>تا تاریخ صدور</span><input type="text" inputmode="numeric" placeholder="1405/09/16" @bind="toDateText" @bind:event="oninput" /></label>
-            <button type="button" class="factor-filter-button" @onclick="ApplyDateFilterAsync" disabled="@loading">جستجوی تاریخ</button>
-            <button type="button" class="factor-reset-button" @onclick="ResetDateFilterAsync" disabled="@loading">امروز</button>
-            <label class="factor-search"><span>جستجو در فاکتورهای دریافت‌شده</span><input type="search" value="@searchText" @oninput="OnSearchChanged" placeholder="شماره فاکتور، مشتری، شرح، سند انبار و ..." /></label>
-            <div class="factor-toolbar-actions"><span class="factor-count">تعداد فاکتورها: @items.Count.ToString("N0", PersianCulture)</span><button type="button" class="mamoor-button mamoor-button-light" title="بارگذاری مجدد" aria-label="بارگذاری مجدد" @onclick="LoadAllAsync" disabled="@loading"><svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" /></svg></button></div>
+        <div class="visitor-toolbar factor-filter-bar">
+            <div class="havale-date-filter">
+                <label>از تاریخ صدور
+                    <input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="مثال : ۱۴۰۵/۰۸/۰۱" @bind="fromDateText" @bind:event="oninput" />
+                </label>
+                <label>تا تاریخ صدور
+                    <input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="مثال : ۱۴۰۵/۰۸/۳۰" @bind="toDateText" @bind:event="oninput" />
+                </label>
+                <div class="havale-date-filter-actions">
+                    <button type="button" class="visitor-button visitor-button-primary havale-filter-icon-button" @onclick="ApplyDateFilterAsync" title="اعمال فیلتر تاریخ" aria-label="اعمال فیلتر تاریخ" disabled="@loading">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16l-6.5 7.5v5l-3 1v-6L4 5Z"/></svg>
+                    </button>
+                    <button type="button" class="visitor-button visitor-button-light" @onclick="ResetDateFilterAsync" disabled="@loading">پاک کردن تاریخ</button>
+                </div>
+            </div>
+            <div class="visitor-toolbar-actions">
+                <span class="visitor-count">تعداد فاکتورها: @items.Count.ToString("N0", PersianCulture)</span>
+            </div>
         </div>
-
         @if (!string.IsNullOrWhiteSpace(loadError))
         {
             <div class="visitor-inline-error">@loadError</div>
@@ -56,8 +66,8 @@
         {
             <div class="visitor-empty">
                 <span class="visitor-empty-icon">▤</span>
-                <strong>@(items.Count == 0 ? "هنوز فاکتوری ثبت نشده است" : "نتیجه‌ای برای جستجوی شما پیدا نشد")</strong>
-                <span>@(items.Count == 0 ? "فاکتور ثبت‌شده‌ای برای نمایش وجود ندارد." : "عبارت جستجو را تغییر دهید.")</span>
+                <strong>فاکتوری برای نمایش وجود ندارد</strong>
+                <span>برای بازه تاریخ انتخاب‌شده، فاکتوری ثبت نشده است.</span>
             </div>
         }
         else
@@ -149,7 +159,6 @@
     private readonly List<FactorRow> items = [];
     private bool loading;
     private string? loadError;
-    private string searchText = "";
     private int currentPage = 1;
     private string fromDateText = "";
     private string toDateText = "";
@@ -157,25 +166,7 @@
     private string sortColumn = "SodoorDate";
     private bool sortAscending;
 
-    private List<FactorRow> Filtered
-    {
-        get
-        {
-            var term = Normalize(searchText);
-            IEnumerable<FactorRow> result = items;
-            if (!string.IsNullOrWhiteSpace(term))
-            {
-                result = result.Where(x => Normalize(string.Join(" ",
-                    x.FactorDs, x.FactorNo, x.SanadSN, x.SanadNO, x.SanadDate,
-                    x.SodoorDate, x.ShomarehSefaresh, x.NoeTahvilDs, x.StatusDs,
-                    x.MoshtariInfo, x.VosoolTime, x.MablaghKol, x.TakhfifKol,
-                    x.Avarez, x.Maliat, x.RezAvarez, x.CodeForm,
-                    x.IsSanadeMali, x.DarkhastInfo, x.NoeDarkhastDs,
-                    x.NoePardakhtDs, x.FactorSN)).Contains(term, StringComparison.OrdinalIgnoreCase));
-            }
-            return ApplySort(result).ToList();
-        }
-    }
+    private List<FactorRow> Filtered => ApplySort(items).ToList();
 
     private List<FactorRow> PagedFiltered =>
         Filtered.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
@@ -257,12 +248,6 @@
         toDateText = "";
         currentPage = 1;
         await LoadAllAsync();
-    }
-
-    private void OnSearchChanged(ChangeEventArgs args)
-    {
-        searchText = args.Value?.ToString() ?? "";
-        currentPage = 1;
     }
 
     private void SortBy(string column)
