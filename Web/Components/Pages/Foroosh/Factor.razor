@@ -196,10 +196,19 @@
 
         loading = true;
         loadError = null;
+        dateFilterError = null;
         try
         {
+            if (!TryGetDateRange(out var fromDate, out var toDate, out var validationError))
+            {
+                dateFilterError = validationError;
+                return;
+            }
+
+            var endpoint = AllFactorsEndpoint + "?fromDate=" + Uri.EscapeDataString(fromDate)
+                + "&toDate=" + Uri.EscapeDataString(toDate);
             using var client = await ApiClient.CreateAuthorizedClientAsync();
-            using var response = await client.GetAsync(AllFactorsEndpoint);
+            using var response = await client.GetAsync(endpoint);
             var json = await response.Content.ReadAsStringAsync();
 
             EnsureSuccess(response, json);
