@@ -395,9 +395,13 @@
 .factor-table tbody tr{height:35px}
 .factor-list-page{padding-bottom:16px}
 
-/* Keep arrows at the outer edges and display page numbers right-to-left. */
-.factor-pagination{direction:ltr!important;flex-direction:row!important;unicode-bidi:isolate}
-.factor-pagination .factor-page-previous{order:0}
-.factor-pagination-pages{display:flex;flex-direction:row-reverse;align-items:center;gap:7px;direction:rtl;unicode-bidi:isolate}
-.factor-pagination .factor-page-next{order:2}
-.factor-pagination .factor-page-arrow{direction:ltr;unicode-bidi:isolate}
+/* Pagination copied from the proforma list layout. */
+.factor-pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;direction:ltr;flex-wrap:wrap}
+.factor-page-button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.factor-page-button:hover:not(:disabled){border-color:var(--accent);background:var(--surface-soft);color:var(--accent);transform:translateY(-1px)}
+.factor-page-button.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 18%,transparent)}
+.factor-page-button:disabled{opacity:.35;cursor:not-allowed}
+.factor-page-arrow{min-width:36px}
+.factor-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
+@media(max-width:760px){.factor-pagination-summary{gap:8px;flex-wrap:wrap}.factor-pagination{justify-content:center}}
+@media(max-width:480px){.factor-pagination{gap:4px}.factor-page-button{min-width:32px;height:33px;padding:0 8px}.factor-page-arrow{min-width:30px}}
