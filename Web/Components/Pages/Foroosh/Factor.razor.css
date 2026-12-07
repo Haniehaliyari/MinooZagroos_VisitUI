@@ -382,3 +382,6 @@
     .factor-list-page .havale-date-filter-actions .visitor-button-light{flex:1}
 }
 
+.factor-page-arrow{width:36px;min-width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.factor-page-arrow svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.factor-page-button.active{box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 20%,transparent)}
