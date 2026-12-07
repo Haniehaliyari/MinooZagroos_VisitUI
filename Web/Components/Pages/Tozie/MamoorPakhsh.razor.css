@@ -528,3 +528,4 @@
 .sales-page-page-arrow svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sales-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
 @media(max-width:600px){.sales-page-pagination-summary{flex-wrap:wrap}.sales-page-pagination{gap:4px}.sales-page-page-button{min-width:32px;height:33px;padding:0 8px}.sales-page-page-arrow{width:32px}}
+.sales-page-page-arrow{font-size:20px;font-weight:700;line-height:1;}
