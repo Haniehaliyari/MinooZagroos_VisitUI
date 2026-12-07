@@ -64,7 +64,14 @@ else{<div class="mamoor-table-wrap"><table class="mamoor-table"><thead><tr><th>Ø
  private readonly List<Driver> items=[]; private DriverForm form=new(); private Driver? pendingDelete; private string searchText="",sortColumn=nameof(Driver.RanandehDS),successText=""; private bool ascending=true,loading,editor,editing,saving,success; private string? loadError,error; private decimal editId;
  private List<Driver> Filtered { get {var q=items.Where(x=>string.IsNullOrWhiteSpace(searchText)||Contains(x.RanandehDS,searchText)||Contains(x.RanandehNO,searchText));return sortColumn switch{nameof(Driver.RanandehNO)=>(ascending?q.OrderBy(x=>x.RanandehNO):q.OrderByDescending(x=>x.RanandehNO)).ToList(),nameof(Driver.RanandehStatus)=>(ascending?q.OrderBy(x=>x.RanandehStatus):q.OrderByDescending(x=>x.RanandehStatus)).ToList(),_=>(ascending?q.OrderBy(x=>x.RanandehDS):q.OrderByDescending(x=>x.RanandehDS)).ToList()};}}
 
- private List<Driver> PagedFiltered=>Filtered.Skip((currentPage-1)*PageSize).Take(PageSize).ToList();
+ private List<Driver> PagedFiltered
+ {
+  get
+  {
+   currentPage=Math.Min(currentPage,TotalPages);
+   return Filtered.Skip((currentPage-1)*PageSize).Take(PageSize).ToList();
+  }
+ }
  private int TotalPages=>Math.Max(1,(int)Math.Ceiling(Filtered.Count/(double)PageSize));
  private int PageStart=>Filtered.Count==0?0:(currentPage-1)*PageSize+1;
  private int PageEnd=>Math.Min(currentPage*PageSize,Filtered.Count);
