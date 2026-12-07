@@ -137,15 +137,13 @@
                 <span>نمایش @PageStart تا @PageEnd از @Filtered.Count فاکتور</span>
                 <span>صفحه @currentPage از @TotalPages</span>
             </div>
-            <nav class="factor-pagination" aria-label="صفحه‌بندی فاکتورها">
-                <button type="button" class="factor-page-button" @onclick="PreviousPage" disabled="@(currentPage <= 1)">قبلی</button>
+            <nav class="factor-pagination" aria-label="صفحه‌بندی فاکتورها" dir="rtl">
+                <button type="button" class="factor-page-button factor-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
                 @foreach (var pageNumber in VisiblePages)
                 {
-                    <button @key="pageNumber" type="button"
-                            class="factor-page-button @(currentPage == pageNumber ? "active" : "")"
-                            @onclick="() => GoToPage(pageNumber)">@pageNumber</button>
+                    <button @key="pageNumber" type="button" class="factor-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
                 }
-                <button type="button" class="factor-page-button" @onclick="NextPage" disabled="@(currentPage >= TotalPages)">بعدی</button>
+                <button type="button" class="factor-page-button factor-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
             </nav>
         }
     </section>
