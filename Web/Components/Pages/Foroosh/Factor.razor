@@ -142,7 +142,7 @@
 </div>
 
 @code {
-    private const string AllFactorsEndpoint = "api/v1/Factor/GetAllFactors";
+    private const string AllFactorsEndpoint = "api/v1/Factor/GetAllFactorsByDate";
     private const int PageSize = 10;
     private static readonly CultureInfo PersianCulture = CultureInfo.GetCultureInfo("fa-IR");
 
@@ -188,9 +188,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var today = PersianCompactDate(DateTime.Today);
-        fromDateText = today;
-        toDateText = today;
+        // بدون تاریخ، API به‌صورت پیش‌فرض فقط فاکتورهای امروز را برمی‌گرداند.
         await LoadAllAsync();
     }
 
@@ -209,8 +207,17 @@
                 return;
             }
 
-            var endpoint = AllFactorsEndpoint + "?fromDate=" + Uri.EscapeDataString(fromDate)
-                + "&toDate=" + Uri.EscapeDataString(toDate);
+            var queryParameters = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(fromDate))
+                queryParameters.Add("dateFrom=" + Uri.EscapeDataString(fromDate));
+
+            if (!string.IsNullOrWhiteSpace(toDate))
+                queryParameters.Add("dateTo=" + Uri.EscapeDataString(toDate));
+
+            var endpoint = queryParameters.Count == 0
+                ? AllFactorsEndpoint
+                : AllFactorsEndpoint + "?" + string.Join("&", queryParameters);
             using var client = await ApiClient.CreateAuthorizedClientAsync();
             using var response = await client.GetAsync(endpoint);
             var json = await response.Content.ReadAsStringAsync();
@@ -245,9 +252,9 @@
 
     private async Task ResetDateFilterAsync()
     {
-        var today = PersianCompactDate(DateTime.Today);
-        fromDateText = today;
-        toDateText = today;
+        // خالی بودن هر دو تاریخ یعنی دریافت فاکتورهای امروز از سمت API.
+        fromDateText = "";
+        toDateText = "";
         currentPage = 1;
         await LoadAllAsync();
     }
@@ -298,19 +305,38 @@
     private bool TryGetDateRange(out string fromDate, out string toDate, out string error)
     {
         fromDate = toDate = error = "";
-        if (!TryParsePersianDate(fromDateText, out var from) ||
-            !TryParsePersianDate(toDateText, out var to))
+
+        var hasFromDate = !string.IsNullOrWhiteSpace(fromDateText);
+        var hasToDate = !string.IsNullOrWhiteSpace(toDateText);
+
+        DateTime from = default;
+        DateTime to = default;
+
+        if (hasFromDate && !TryParsePersianDate(fromDateText, out from))
         {
-            error = "تاریخ‌ها را به فرمت شمسی مانند 1405/09/16 وارد کنید.";
+            error = "تاریخ شروع را به فرمت شمسی مانند 1405/09/16 وارد کنید.";
             return false;
         }
-        if (from.Date > to.Date)
+
+        if (hasToDate && !TryParsePersianDate(toDateText, out to))
+        {
+            error = "تاریخ پایان را به فرمت شمسی مانند 1405/09/16 وارد کنید.";
+            return false;
+        }
+
+        if (hasFromDate && hasToDate && from.Date > to.Date)
         {
             error = "تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.";
             return false;
         }
-        fromDate = PersianCompactDate(from);
-        toDate = PersianCompactDate(to);
+
+        // هر تاریخ به‌صورت مستقل اختیاری است؛ خالی بودن هر دو یعنی امروز.
+        if (hasFromDate)
+            fromDate = PersianCompactDate(from);
+
+        if (hasToDate)
+            toDate = PersianCompactDate(to);
+
         return true;
     }
 
