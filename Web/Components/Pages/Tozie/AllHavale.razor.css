@@ -40,7 +40,7 @@
 .all-havale-spinner{width:25px;height:25px;border:3px solid #e5edf5;border-top-color:#245a92;border-radius:50%;animation:all-havale-spin .8s linear infinite}
 @keyframes all-havale-spin{to{transform:rotate(360deg)}}
 .all-havale-pagination-summary{display:flex;justify-content:space-between;align-items:center;color:#8490a2;font-size:12px;margin:4px 0 10px}
-.all-havale-pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;direction:rtl;flex-wrap:wrap}
+.all-havale-pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;direction:ltr;flex-wrap:wrap}
 .all-havale-page-button,.all-havale-page-arrow{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid #e1e7ef;border-radius:9px;background:var(--surface,#fff);color:#526174;font:inherit;font-size:12px;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
 .all-havale-page-button:hover:not(:disabled),.all-havale-page-arrow:hover:not(:disabled){border-color:#8baaca;background:#f3f7fc;color:#245a92}
 .all-havale-page-button.active{background:#245a92;border-color:#245a92;color:#fff;box-shadow:0 3px 8px rgba(36,90,146,.18)}
