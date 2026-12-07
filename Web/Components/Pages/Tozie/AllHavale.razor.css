@@ -246,3 +246,10 @@
     .all-havale-table th,.all-havale-table td,
     .havale-table th,.havale-table td{ text-align:center!important; }
 }
+
+/* Show the complete ten-row page without an inner vertical scrollbar. */
+.all-havale-table-wrap{max-height:none;overflow-x:auto;overflow-y:visible}
+.all-havale-table thead th{padding:8px 8px;font-size:10px;line-height:1.25}
+.all-havale-table tbody td{padding:6px 8px;font-size:10px;line-height:1.35}
+.all-havale-table tbody tr{height:36px}
+.all-havale-page{padding-bottom:18px}
