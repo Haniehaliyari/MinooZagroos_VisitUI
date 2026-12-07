@@ -36,8 +36,8 @@ else{<div class="mamoor-table-wrap"><table class="mamoor-table"><thead><tr><th>�
                 <span>نمایش @PageStart تا @PageEnd از @Filtered.Count راننده</span>
                 <span>صفحه @currentPage از @TotalPages</span>
             </div>
-            <nav class="sales-page-pagination" aria-label="صفحه‌بندی راننده" dir="rtl">
-                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <nav class="sales-page-pagination" aria-label="صفحه‌بندی راننده" dir="ltr">
+                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل">&lt;</button>
                 @foreach (var pageNumber in VisiblePages)
                 {
                     <button @key="pageNumber" type="button" class="sales-page-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
@@ -47,7 +47,7 @@ else{<div class="mamoor-table-wrap"><table class="mamoor-table"><thead><tr><th>�
                     <span class="sales-page-ellipsis" aria-hidden="true">…</span>
                     <button type="button" class="sales-page-page-button" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
                 }
-                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                <button type="button" class="sales-page-page-button sales-page-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد">&gt;</button>
             </nav>}
 </section></div>
 @if(editor){<div class="mamoor-modal-backdrop"><section class="mamoor-modal" role="dialog" aria-modal="true" @onclick:stopPropagation="true" dir="rtl"><header class="mamoor-modal-header"><div class="mamoor-modal-title-icon"><svg viewBox="0 0 24 24" aria-hidden="true">@if (editing) { <path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/> } else { <path d="M12 5v14M5 12h14"/> }</svg></div><div class="mamoor-modal-heading-copy"><span class="mamoor-modal-eyebrow">اطلاعات راننده</span><h2>@(editing?"ویرایش راننده":"ثبت راننده جدید")</h2><p>مشخصات راننده را تکمیل کنید.</p></div></header>@if(!string.IsNullOrWhiteSpace(error)){<div class="mamoor-inline-error">@error</div>}<div class="mamoor-form-grid"><label class="mamoor-field full">نام راننده <b>*</b><input @bind="form.RanandehDS" maxlength="150" placeholder="نام و نام خانوادگی راننده"/></label><div class="mamoor-field mamoor-status-field"><span>وضعیت راننده</span><button type="button" class="mamoor-switch-row" role="switch" aria-checked="@(form.RanandehStatus==1)" @onclick="()=>form.RanandehStatus=form.RanandehStatus==1?(byte)0:(byte)1"><span class="mamoor-switch @(form.RanandehStatus==1?"on":"")"><i></i></span><span><strong>@(form.RanandehStatus==1?"فعال":"غیرفعال")</strong><small>وضعیت فعالیت راننده</small></span></button></div></div><footer class="mamoor-modal-footer"><button class="mamoor-button mamoor-button-light" @onclick="Close" disabled="@saving">بستن</button><button class="mamoor-button mamoor-button-primary" @onclick="Save" disabled="@saving">@(saving?"در حال ذخیره...":editing?"ذخیره تغییرات":"ثبت راننده")</button></footer></section></div>}
