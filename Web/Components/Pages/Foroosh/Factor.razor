@@ -1,0 +1,425 @@
+@page "/foroosh/factor"
+@attribute [Authorize]
+@layout MainLayout
+@using System.Globalization
+@using System.Net.Http
+@using System.Text.Json
+@using Microsoft.AspNetCore.Authorization
+@using Web.Components.Layout
+@using MyProject.Services.Api
+@inject BackendApiClient ApiClient
+
+<PageTitle>فاکتورها | مینو زاگرس</PageTitle>
+
+<div class="visitor-page factor-list-page" dir="rtl">
+    <header class="visitor-heading">
+        <div>
+            <div class="visitor-eyebrow">فرآیندهای فروش</div>
+            <h1>فاکتورها</h1>
+        </div>
+        <div class="hero-3d-art" aria-hidden="true">
+            <span class="hero-orbit hero-orbit-one"></span>
+            <span class="hero-orbit hero-orbit-two"></span>
+            <span class="hero-core"><i></i><b></b></span>
+            <span class="hero-spark hero-spark-one"></span>
+            <span class="hero-spark hero-spark-two"></span>
+        </div>
+    </header>
+
+    <section class="visitor-panel factor-list-panel">
+        <div class="visitor-toolbar factor-list-toolbar">
+            <label class="factor-search">
+                <span>جستجو در فاکتورها</span>
+                <input type="search" value="@searchText" @oninput="OnSearchChanged"
+                       placeholder="شماره فاکتور، مشتری، شرح، سند انبار و ..." />
+            </label>
+            <div class="factor-toolbar-actions">
+                <span class="factor-count">تعداد فاکتورها: @items.Count.ToString("N0", PersianCulture)</span>
+                <button type="button" class="mamoor-button mamoor-button-light"
+                        title="بارگذاری مجدد" aria-label="بارگذاری مجدد"
+                        @onclick="LoadAllAsync" disabled="@loading">
+                    <svg class="mamoor-inline-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(loadError))
+        {
+            <div class="visitor-inline-error">@loadError</div>
+        }
+
+        @if (loading)
+        {
+            <div class="visitor-empty">
+                <span class="visitor-spinner"></span>
+                <strong>در حال دریافت فاکتورها...</strong>
+            </div>
+        }
+        else if (Filtered.Count == 0)
+        {
+            <div class="visitor-empty">
+                <span class="visitor-empty-icon">▤</span>
+                <strong>@(items.Count == 0 ? "هنوز فاکتوری ثبت نشده است" : "نتیجه‌ای برای جستجوی شما پیدا نشد")</strong>
+                <span>@(items.Count == 0 ? "فاکتور ثبت‌شده‌ای برای نمایش وجود ندارد." : "عبارت جستجو را تغییر دهید.")</span>
+            </div>
+        }
+        else
+        {
+            <div class="visitor-table-wrap factor-table-wrap">
+                <table class="visitor-table factor-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>شرح فاکتور</th>
+                            <th>شماره فاکتور</th>
+                            <th>کد سیستمی سند انبار</th>
+                            <th>شماره سند انبار</th>
+                            <th>تاریخ سند انبار</th>
+                            <th>تاریخ صدور فاکتور</th>
+                            <th>شماره حواله</th>
+                            <th>نوع تحویل</th>
+                            <th>وضعیت</th>
+                            <th>مشتری</th>
+                            <th>مدت وصول</th>
+                            <th>مبلغ کل</th>
+                            <th>تخفیف کل</th>
+                            <th>عوارض</th>
+                            <th>مالیات</th>
+                            <th>سهم سازمان‌های غیره</th>
+                            <th>نوع فاکتور</th>
+                            <th>سند مالی</th>
+                            <th>درخواست</th>
+                            <th>نوع درخواست</th>
+                            <th>نوع پرداخت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var index = 0; index < PagedFiltered.Count; index++)
+                        {
+                            var factor = PagedFiltered[index];
+                            <tr @key="factor.FactorSN">
+                                <td>@((currentPage - 1) * PageSize + index + 1)</td>
+                                <td class="factor-description-cell">@Show(factor.FactorDs)</td>
+                                <td class="factor-number-cell">@Show(factor.FactorNo)</td>
+                                <td>@FormatNumber(factor.SanadSN)</td>
+                                <td>@FormatNumber(factor.SanadNO)</td>
+                                <td>@DisplayPersianDate(factor.SanadDate)</td>
+                                <td>@DisplayPersianDate(factor.SodoorDate)</td>
+                                <td>@Show(factor.ShomarehSefaresh)</td>
+                                <td>@Show(factor.NoeTahvilDs)</td>
+                                <td>@Show(factor.StatusDs, $"وضعیت {factor.Status}")</td>
+                                <td class="factor-customer-cell">@Show(factor.MoshtariInfo)</td>
+                                <td>@(factor.VosoolTime.HasValue ? $"{factor.VosoolTime.Value.ToString("N0", PersianCulture)} روز" : "—")</td>
+                                <td class="factor-money-cell">@FormatNumber(factor.MablaghKol)</td>
+                                <td class="factor-money-cell">@FormatNumber(factor.TakhfifKol)</td>
+                                <td class="factor-money-cell">@FormatNumber(factor.Avarez)</td>
+                                <td class="factor-money-cell">@FormatNumber(factor.Maliat)</td>
+                                <td class="factor-money-cell">@FormatNumber(factor.RezAvarez)</td>
+                                <td>@Show(factor.CodeForm)</td>
+                                <td><span class="factor-financial-flag @(factor.IsSanadeMali == true ? "is-yes" : "is-no")">@(factor.IsSanadeMali == true ? "بله" : factor.IsSanadeMali == false ? "خیر" : "—")</span></td>
+                                <td>@Show(factor.DarkhastInfo)</td>
+                                <td>@Show(factor.NoeDarkhastDs)</td>
+                                <td>@Show(factor.NoePardakhtDs)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="factor-pagination-summary">
+                <span>نمایش @PageStart تا @PageEnd از @Filtered.Count فاکتور</span>
+                <span>صفحه @currentPage از @TotalPages</span>
+            </div>
+            <nav class="factor-pagination" aria-label="صفحه‌بندی فاکتورها">
+                <button type="button" class="factor-page-button" @onclick="PreviousPage" disabled="@(currentPage <= 1)">قبلی</button>
+                @foreach (var pageNumber in VisiblePages)
+                {
+                    <button @key="pageNumber" type="button"
+                            class="factor-page-button @(currentPage == pageNumber ? "active" : "")"
+                            @onclick="() => GoToPage(pageNumber)">@pageNumber</button>
+                }
+                <button type="button" class="factor-page-button" @onclick="NextPage" disabled="@(currentPage >= TotalPages)">بعدی</button>
+            </nav>
+        }
+    </section>
+</div>
+
+@code {
+    private const string AllFactorsEndpoint = "api/v1/Factor/GetAllFactors";
+    private const int PageSize = 10;
+    private static readonly CultureInfo PersianCulture = CultureInfo.GetCultureInfo("fa-IR");
+
+    private readonly List<FactorRow> items = [];
+    private bool loading;
+    private string? loadError;
+    private string searchText = "";
+    private int currentPage = 1;
+
+    private List<FactorRow> Filtered
+    {
+        get
+        {
+            var term = Normalize(searchText);
+            if (string.IsNullOrWhiteSpace(term))
+                return items;
+
+            return items.Where(x => Normalize(string.Join(" ",
+                x.FactorDs, x.FactorNo, x.SanadSN, x.SanadNO, x.SanadDate,
+                x.SodoorDate, x.ShomarehSefaresh, x.NoeTahvilDs, x.StatusDs,
+                x.MoshtariInfo, x.VosoolTime, x.MablaghKol, x.TakhfifKol,
+                x.Avarez, x.Maliat, x.RezAvarez, x.CodeForm,
+                x.IsSanadeMali, x.DarkhastInfo, x.NoeDarkhastDs,
+                x.NoePardakhtDs, x.FactorSN)).Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+    }
+
+    private List<FactorRow> PagedFiltered =>
+        Filtered.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(Filtered.Count / (double)PageSize));
+    private int PageStart => Filtered.Count == 0 ? 0 : (currentPage - 1) * PageSize + 1;
+    private int PageEnd => Math.Min(currentPage * PageSize, Filtered.Count);
+    private IEnumerable<int> VisiblePages =>
+        Enumerable.Range(Math.Max(1, Math.Min(currentPage - 2, TotalPages - 4)), Math.Min(5, TotalPages));
+
+    protected override async Task OnInitializedAsync() => await LoadAllAsync();
+
+    private async Task LoadAllAsync()
+    {
+        if (loading) return;
+
+        loading = true;
+        loadError = null;
+        try
+        {
+            using var client = await ApiClient.CreateAuthorizedClientAsync();
+            using var response = await client.GetAsync(AllFactorsEndpoint);
+            var json = await response.Content.ReadAsStringAsync();
+
+            EnsureSuccess(response, json);
+
+            var payload = ExtractArray(json);
+            var received = payload.EnumerateArray()
+                .Select(ReadFactor)
+                .Where(x => x.FactorSN != 0)
+                .ToList();
+
+            items.Clear();
+            items.AddRange(received);
+            currentPage = 1;
+        }
+        catch (Exception ex)
+        {
+            loadError = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private void OnSearchChanged(ChangeEventArgs args)
+    {
+        searchText = args.Value?.ToString() ?? "";
+        currentPage = 1;
+    }
+
+    private void GoToPage(int page) => currentPage = Math.Clamp(page, 1, TotalPages);
+    private void PreviousPage() => GoToPage(currentPage - 1);
+    private void NextPage() => GoToPage(currentPage + 1);
+
+    private static FactorRow ReadFactor(JsonElement element) => new()
+    {
+        FactorSN = ReadDecimal(element, "FactorSN"),
+        FactorDs = ReadText(element, "FactorDs"),
+        FactorNo = ReadText(element, "FactorNo"),
+        SanadSN = ReadText(element, "SanadSN"),
+        SanadNO = ReadText(element, "SanadNO"),
+        SanadDate = ReadText(element, "SanadDate"),
+        SodoorDate = ReadText(element, "SodoorDate"),
+        ShomarehSefaresh = ReadText(element, "ShomarehSefaresh"),
+        NoeTahvilDs = ReadText(element, "NoeTahvilDs"),
+        StatusDs = ReadText(element, "StatusDs"),
+        Status = ReadText(element, "Status"),
+        MoshtariInfo = ReadText(element, "MoshtariInfo"),
+        VosoolTime = ReadNullableDecimal(element, "VosoolTime"),
+        MablaghKol = ReadNullableDecimal(element, "MablaghKol"),
+        TakhfifKol = ReadNullableDecimal(element, "TakhfifKol"),
+        Avarez = ReadNullableDecimal(element, "Avarez"),
+        Maliat = ReadNullableDecimal(element, "Maliat"),
+        RezAvarez = ReadNullableDecimal(element, "RezAvarez"),
+        CodeForm = ReadText(element, "CodeForm"),
+        IsSanadeMali = ReadNullableBoolean(element, "IsSanadeMali"),
+        DarkhastInfo = ReadText(element, "DarkhastInfo"),
+        NoeDarkhastDs = ReadText(element, "NoeDarkhastDs"),
+        NoePardakhtDs = ReadText(element, "NoePardakhtDs")
+    };
+
+    private static JsonElement ExtractArray(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var found = FindArray(document.RootElement);
+        if (found.HasValue)
+            return found.Value.Clone();
+
+        return JsonDocument.Parse("[]").RootElement.Clone();
+    }
+
+    private static JsonElement? FindArray(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Array)
+            return element;
+
+        if (element.ValueKind != JsonValueKind.Object)
+            return null;
+
+        foreach (var key in new[] { "Data", "data", "Result", "result", "Items", "items", "Value", "value" })
+        {
+            if (TryGet(element, key, out var nested))
+            {
+                var found = FindArray(nested);
+                if (found.HasValue) return found;
+            }
+        }
+
+        foreach (var property in element.EnumerateObject())
+        {
+            var found = FindArray(property.Value);
+            if (found.HasValue) return found;
+        }
+
+        return null;
+    }
+
+    private static decimal ReadDecimal(JsonElement element, string name) =>
+        ReadNullableDecimal(element, name) ?? 0m;
+
+    private static decimal? ReadNullableDecimal(JsonElement element, string name)
+    {
+        if (!TryGet(element, name, out var value) || value.ValueKind == JsonValueKind.Null)
+            return null;
+
+        return decimal.TryParse(Normalize(value.ToString()), NumberStyles.Any,
+            CultureInfo.InvariantCulture, out var result) ? result : null;
+    }
+
+    private static string ReadText(JsonElement element, string name)
+    {
+        if (!TryGet(element, name, out var value) || value.ValueKind == JsonValueKind.Null)
+            return "";
+
+        return value.ValueKind is JsonValueKind.String or JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False
+            ? value.ToString()
+            : "";
+    }
+
+    private static bool? ReadNullableBoolean(JsonElement element, string name)
+    {
+        if (!TryGet(element, name, out var value) || value.ValueKind == JsonValueKind.Null)
+            return null;
+
+        if (value.ValueKind == JsonValueKind.True || value.ToString() == "1") return true;
+        if (value.ValueKind == JsonValueKind.False || value.ToString() == "0") return false;
+        return bool.TryParse(value.ToString(), out var result) ? result : null;
+    }
+
+    private static bool TryGet(JsonElement element, string name, out JsonElement value)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                if (property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = property.Value;
+                    return true;
+                }
+            }
+        }
+
+        value = default;
+        return false;
+    }
+
+    private static void EnsureSuccess(HttpResponseMessage response, string json)
+    {
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException($"خطای سرور (HTTP {(int)response.StatusCode}) رخ داد.");
+
+        if (string.IsNullOrWhiteSpace(json))
+            throw new InvalidOperationException("پاسخ سرویس فاکتورها خالی است.");
+
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        var apiStatus = ReadNullableDecimal(root, "StatusCode");
+        if (apiStatus.HasValue && apiStatus.Value >= 400)
+        {
+            var message = ReadText(root, "ErrMsg");
+            if (string.IsNullOrWhiteSpace(message)) message = ReadText(root, "Message");
+            if (string.IsNullOrWhiteSpace(message)) message = ReadText(root, "Reason");
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(message)
+                ? $"سرویس فاکتورها با کد {apiStatus.Value:0} خطا برگرداند."
+                : message);
+        }
+    }
+
+    private static string FormatNumber(decimal? value) =>
+        value.HasValue ? value.Value.ToString("N0", PersianCulture) : "—";
+
+    private static string Show(string? value, string fallback = "—") =>
+        string.IsNullOrWhiteSpace(value) ? fallback : value;
+
+    private static string DisplayPersianDate(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "—";
+
+        var normalized = Normalize(value);
+        if (normalized.Length == 8 && normalized.All(char.IsDigit))
+            normalized = $"{normalized[..4]}/{normalized.Substring(4, 2)}/{normalized.Substring(6, 2)}";
+
+        var parts = normalized.Split('/', '-', '.');
+        if (parts.Length == 3 &&
+            int.TryParse(parts[0], out var year) &&
+            int.TryParse(parts[1], out var month) &&
+            int.TryParse(parts[2], out var day))
+            return $"{year:0000}/{month:00}/{day:00}";
+
+        return value;
+    }
+
+    private static string Normalize(string? value) =>
+        (value ?? "").Trim()
+            .Replace('۰', '0').Replace('۱', '1').Replace('۲', '2')
+            .Replace('۳', '3').Replace('۴', '4').Replace('۵', '5')
+            .Replace('۶', '6').Replace('۷', '7').Replace('۸', '8')
+            .Replace('۹', '9');
+
+    private sealed class FactorRow
+    {
+        public decimal FactorSN { get; set; }
+        public string FactorDs { get; set; } = "";
+        public string FactorNo { get; set; } = "";
+        public string SanadSN { get; set; } = "";
+        public string SanadNO { get; set; } = "";
+        public string SanadDate { get; set; } = "";
+        public string SodoorDate { get; set; } = "";
+        public string ShomarehSefaresh { get; set; } = "";
+        public string NoeTahvilDs { get; set; } = "";
+        public string StatusDs { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string MoshtariInfo { get; set; } = "";
+        public decimal? VosoolTime { get; set; }
+        public decimal? MablaghKol { get; set; }
+        public decimal? TakhfifKol { get; set; }
+        public decimal? Avarez { get; set; }
+        public decimal? Maliat { get; set; }
+        public decimal? RezAvarez { get; set; }
+        public string CodeForm { get; set; } = "";
+        public bool? IsSanadeMali { get; set; }
+        public string DarkhastInfo { get; set; } = "";
+        public string NoeDarkhastDs { get; set; } = "";
+        public string NoePardakhtDs { get; set; } = "";
+    }
+}
