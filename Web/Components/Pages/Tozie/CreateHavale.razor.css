@@ -284,3 +284,10 @@
  .havale-toolbar .havale-search-wrap{flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0!important}
  .havale-toolbar .havale-selection-count{align-self:flex-start}
 }
+
+/* Compact invoice selection rows so all ten records remain visible together. */
+.havale-table-wrap{max-height:none;overflow-x:auto;overflow-y:visible}
+.havale-table thead th{padding:8px 8px;font-size:10px;line-height:1.25}
+.havale-table tbody td{padding:6px 8px;font-size:10px;line-height:1.35}
+.havale-table tbody tr{height:36px}
+.havale-page{padding-bottom:18px}
