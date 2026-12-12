@@ -440,3 +440,12 @@
 .factor-list-page .pish-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
 @media(max-width:760px){.factor-list-page .pish-pagination-summary{gap:8px;flex-wrap:wrap}.factor-list-page .pish-pagination{justify-content:center}}
 @media(max-width:480px){.factor-list-page .pish-pagination{gap:4px}.factor-list-page .pish-page-button{min-width:32px;height:33px;padding:0 8px}.factor-list-page .pish-page-arrow{min-width:30px}}
+
+
+/* No factor found popup */
+.factor-not-found-backdrop{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:16px;background:rgba(12,24,38,.48);backdrop-filter:blur(2px)}
+.factor-not-found-popup{box-sizing:border-box;width:min(360px,100%);padding:24px 22px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.24)}
+.factor-not-found-icon{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 12px;border-radius:50%;background:color-mix(in srgb,#d97706 13%,var(--surface));color:#d97706;font-size:24px;font-weight:900}
+.factor-not-found-popup h3{margin:0 0 8px;color:var(--text);font-size:16px;font-weight:900}
+.factor-not-found-popup p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.9}
+.factor-not-found-popup .visitor-button{min-width:92px}
