@@ -8,6 +8,8 @@
 @using Web.Components.Layout
 @using MyProject.Services.Api
 @inject BackendApiClient ApiClient
+@inject IJSRuntime JS
+@using System.Net.Http.Json
 
 <PageTitle>فاکتورها | مینو زاگرس</PageTitle>
 
@@ -43,6 +45,10 @@
                 </div>
             </div>
             <div class="visitor-toolbar-actions">
+                <button type="button" class="visitor-button visitor-button-primary factor-print-open-button"
+                        @onclick="OpenPrintModal" disabled="@printing">
+                    چاپ گروهی فاکتورها
+                </button>
                 <span class="visitor-count">تعداد فاکتورها: @items.Count.ToString("N0", PersianCulture)</span>
             </div>
         </div>
@@ -152,6 +158,71 @@
             </nav>
         }
     </section>
+
+    @if (printModalOpen)
+    {
+        <div class="factor-print-backdrop" @onclick="ClosePrintModal">
+            <section class="factor-print-modal" role="dialog" aria-modal="true" aria-labelledby="factor-print-title" dir="rtl" @onclick:stopPropagation="true">
+                <header class="factor-print-modal-header">
+                    <div>
+                        <span class="factor-print-eyebrow">گزارش فاکتورها</span>
+                        <h2 id="factor-print-title">چاپ گروهی فاکتورها</h2>
+                    </div>
+                    <button type="button" class="factor-print-close" @onclick="ClosePrintModal" aria-label="بستن">×</button>
+                </header>
+
+                <div class="factor-print-mode">
+                    <label class="factor-print-radio">
+                        <input type="radio" name="factorPrintMode" value="date" checked="@(printMode == "date")" @onchange="() => ChangePrintMode("date")" />
+                        <span>براساس تاریخ</span>
+                    </label>
+                    <label class="factor-print-radio">
+                        <input type="radio" name="factorPrintMode" value="number" checked="@(printMode == "number")" @onchange="() => ChangePrintMode("number")" />
+                        <span>براساس شماره فاکتور</span>
+                    </label>
+                </div>
+
+                @if (printMode == "date")
+                {
+                    <div class="factor-print-fields">
+                        <label>از تاریخ
+                            <input type="text" inputmode="numeric" maxlength="10" placeholder="1405/09/01" @bind="printStartDate" @bind:event="oninput" />
+                        </label>
+                        <label>تا تاریخ
+                            <input type="text" inputmode="numeric" maxlength="10" placeholder="1405/09/30" @bind="printEndDate" @bind:event="oninput" />
+                        </label>
+                    </div>
+                }
+                else
+                {
+                    <div class="factor-print-fields">
+                        <label>از شماره فاکتور
+                            <input type="text" inputmode="numeric" @bind="printStartFactorNo" @bind:event="oninput" />
+                        </label>
+                        <label>تا شماره فاکتور
+                            <input type="text" inputmode="numeric" @bind="printEndFactorNo" @bind:event="oninput" />
+                        </label>
+                    </div>
+                }
+
+                <label class="factor-print-count">تعداد چاپ
+                    <input type="number" min="1" max="100" @bind="printCount" />
+                </label>
+
+                @if (!string.IsNullOrWhiteSpace(printError))
+                {
+                    <div class="factor-print-error" role="alert">@printError</div>
+                }
+
+                <footer class="factor-print-modal-footer">
+                    <button type="button" class="visitor-button visitor-button-light" @onclick="ClosePrintModal" disabled="@printing">انصراف</button>
+                    <button type="button" class="visitor-button visitor-button-primary" @onclick="PrintFactorsAsync" disabled="@printing">
+                        @(printing ? "در حال آماده‌سازی PDF..." : "چاپ فاکتور")
+                    </button>
+                </footer>
+            </section>
+        </div>
+    }
 </div>
 
 @code {
@@ -168,6 +239,16 @@
     private string? dateFilterError;
     private string sortColumn = "SodoorDate";
     private bool sortAscending;
+
+    private bool printModalOpen;
+    private bool printing;
+    private string printMode = "date";
+    private string printStartDate = "";
+    private string printEndDate = "";
+    private string printStartFactorNo = "";
+    private string printEndFactorNo = "";
+    private int printCount = 1;
+    private string? printError;
 
     private List<FactorRow> Filtered => ApplySort(items).ToList();
 
@@ -257,6 +338,122 @@
         toDateText = "";
         currentPage = 1;
         await LoadAllAsync();
+    }
+
+    private void OpenPrintModal()
+    {
+        printError = null;
+        printModalOpen = true;
+    }
+
+    private void ClosePrintModal()
+    {
+        if (printing) return;
+        printModalOpen = false;
+        printError = null;
+    }
+
+    private void ChangePrintMode(string mode)
+    {
+        printMode = mode;
+        printError = null;
+    }
+
+    private async Task PrintFactorsAsync()
+    {
+        if (printing) return;
+
+        printError = null;
+        if (printCount < 1 || printCount > 100)
+        {
+            printError = "تعداد چاپ باید بین ۱ تا ۱۰۰ باشد.";
+            return;
+        }
+
+        object request;
+        string endpoint;
+
+        if (printMode == "number")
+        {
+            if (string.IsNullOrWhiteSpace(printStartFactorNo) ||
+                string.IsNullOrWhiteSpace(printEndFactorNo))
+            {
+                printError = "شماره شروع و پایان فاکتور را وارد کنید.";
+                return;
+            }
+
+            request = new
+            {
+                StartFactorNo = Normalize(printStartFactorNo),
+                EndFactorNo = Normalize(printEndFactorNo),
+                TedadPrint = printCount
+            };
+            endpoint = "api/v1/PrintFactor/FactorGhazaByNo";
+        }
+        else
+        {
+            if (!TryParsePersianDate(printStartDate, out var startDate) ||
+                !TryParsePersianDate(printEndDate, out var endDate))
+            {
+                printError = "تاریخ شروع و پایان را با فرمت شمسی مانند 1405/09/21 وارد کنید.";
+                return;
+            }
+
+            if (startDate.Date > endDate.Date)
+            {
+                printError = "تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.";
+                return;
+            }
+
+            request = new
+            {
+                StartDateFactor = PersianCompactDate(startDate),
+                EndDateFactor = PersianCompactDate(endDate),
+                TedadPrint = printCount
+            };
+            endpoint = "api/v1/PrintFactor/FactorGhazaByDate";
+        }
+
+        printing = true;
+        try
+        {
+            using var client = await ApiClient.CreateAuthorizedClientAsync();
+            using var response = await client.PostAsJsonAsync(endpoint, request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                printError = string.IsNullOrWhiteSpace(errorBody)
+                    ? $"خطای سرور هنگام چاپ (HTTP {(int)response.StatusCode})."
+                    : $"چاپ انجام نشد: {errorBody}";
+                return;
+            }
+
+            var pdfBytes = await response.Content.ReadAsByteArrayAsync();
+            if (pdfBytes.Length == 0)
+            {
+                printError = "فایل PDF خالی است و امکان دانلود آن وجود ندارد.";
+                return;
+            }
+
+            var contentType = response.Content.Headers.ContentType?.MediaType;
+            if (!string.Equals(contentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                printError = "پاسخ سرویس، فایل PDF نیست.";
+                return;
+            }
+
+            await JS.InvokeVoidAsync("minooUi.downloadPdf", Convert.ToBase64String(pdfBytes), "FactorGhaza.pdf");
+            printModalOpen = false;
+        }
+        catch (Exception ex)
+        {
+            printError = ex.Message;
+        }
+        finally
+        {
+            printing = false;
+        }
     }
 
     private void SortBy(string column)
