@@ -365,9 +365,9 @@
         if (printing) return;
 
         printError = null;
-        if (printCount < 1 || printCount > 100)
+        if (printCount < 1)
         {
-            printError = "تعداد چاپ باید بین ۱ تا ۱۰۰ باشد.";
+            printError = "تعداد چاپ باید بزرگ‌تر از صفر باشد."
             return;
         }
 
