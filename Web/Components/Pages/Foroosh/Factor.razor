@@ -146,7 +146,7 @@
             </div>
             <nav class="pish-pagination" aria-label="صفحه‌بندی پیش‌فاکتورها" dir="ltr">
                 <button type="button" class="pish-page-button pish-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل">&lt;</button>
-                @foreach (var pageNumber in VisiblePages)
+                @foreach (var pageNumber in VisiblePages.OrderByDescending(page => page))
                 {
                     <button @key="pageNumber" type="button" class="pish-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
                 }
