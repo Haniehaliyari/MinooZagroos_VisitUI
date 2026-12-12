@@ -173,11 +173,11 @@
 
                 <div class="factor-print-mode">
                     <label class="factor-print-radio">
-                        <input type="radio" name="factorPrintMode" value="date" checked="@(printMode == "date")" @onchange="() => ChangePrintMode("date")" />
+                        <input type="radio" name="factorPrintMode" value="date" checked="@(printMode == "date")" @onchange='() => ChangePrintMode("date")' />
                         <span>براساس تاریخ</span>
                     </label>
                     <label class="factor-print-radio">
-                        <input type="radio" name="factorPrintMode" value="number" checked="@(printMode == "number")" @onchange="() => ChangePrintMode("number")" />
+                        <input type="radio" name="factorPrintMode" value="number" checked="@(printMode == "number")" @onchange='() => ChangePrintMode("number")' />
                         <span>براساس شماره فاکتور</span>
                     </label>
                 </div>
