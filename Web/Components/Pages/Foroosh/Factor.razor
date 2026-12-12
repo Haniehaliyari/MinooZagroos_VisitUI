@@ -145,7 +145,7 @@
                 <span>صفحه @currentPage از @TotalPages</span>
             </div>
             <nav class="pish-pagination" aria-label="صفحه‌بندی پیش‌فاکتورها" dir="ltr">
-                <button type="button" class="pish-page-button pish-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل">&lt;</button>
+                <button type="button" class="pish-page-button pish-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد">&lt;</button>
                 @foreach (var pageNumber in VisiblePages.OrderByDescending(page => page))
                 {
                     <button @key="pageNumber" type="button" class="pish-page-button @(currentPage == pageNumber ? "active" : "")" @onclick="() => GoToPage(pageNumber)" aria-current="@(currentPage == pageNumber ? "page" : null)">@pageNumber</button>
@@ -155,7 +155,7 @@
                     <span class="pish-page-ellipsis" aria-hidden="true">…</span>
                     <button type="button" class="pish-page-button" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
                 }
-                <button type="button" class="pish-page-button pish-page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" aria-label="صفحه بعد">&gt;</button>
+                <button type="button" class="pish-page-button pish-page-arrow" @onclick="PreviousPage" disabled="@(currentPage <= 1)" aria-label="صفحه قبل">&gt;</button>
             </nav>
         }
     </section>
