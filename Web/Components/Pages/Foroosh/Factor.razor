@@ -162,14 +162,13 @@
 
     @if (printModalOpen)
     {
-        <div class="factor-print-backdrop" @onclick="ClosePrintModal">
+        <div class="factor-print-backdrop">
             <section class="factor-print-modal" role="dialog" aria-modal="true" aria-labelledby="factor-print-title" dir="rtl" @onclick:stopPropagation="true">
                 <header class="factor-print-modal-header">
                     <div>
                         <span class="factor-print-eyebrow">گزارش فاکتورها</span>
                         <h2 id="factor-print-title">چاپ گروهی فاکتورها</h2>
                     </div>
-                    <button type="button" class="factor-print-close" @onclick="ClosePrintModal" aria-label="بستن">×</button>
                 </header>
 
                 <div class="factor-print-mode">
@@ -343,14 +342,26 @@
 
     private void OpenPrintModal()
     {
-        printError = null;
+        if (printing) return;
+        ResetPrintForm();
         printModalOpen = true;
     }
 
     private void ClosePrintModal()
     {
         if (printing) return;
+        ResetPrintForm();
         printModalOpen = false;
+    }
+
+    private void ResetPrintForm()
+    {
+        printMode = "date";
+        printStartDate = "";
+        printEndDate = "";
+        printStartFactorNo = "";
+        printEndFactorNo = "";
+        printCount = 1;
         printError = null;
     }
 
@@ -445,6 +456,7 @@
             }
 
             await JS.InvokeVoidAsync("minooUi.downloadPdf", Convert.ToBase64String(pdfBytes), "FactorGhaza.pdf");
+            ResetPrintForm();
             printModalOpen = false;
         }
         catch (Exception ex)
