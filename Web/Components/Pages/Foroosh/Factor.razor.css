@@ -425,5 +425,18 @@
 .factor-print-fields input:focus,.factor-print-count input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
 .factor-print-count{max-width:180px;margin-top:16px}
 .factor-print-error{margin-top:14px;padding:10px 12px;border:1px solid #d88a8a;border-radius:9px;background:color-mix(in srgb,#d9534f 9%,var(--surface));color:#bd4545;font-size:11px;line-height:1.8}
-.factor-print-modal-footer{display:flex;justify-content:flex-end;gap:9px;margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}
+.factor-print-modal-footer{display:flex;justify-content:flex-start;gap:9px;margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}
 @media(max-width:520px){.factor-print-modal{padding:16px}.factor-print-fields{grid-template-columns:1fr}.factor-print-count{max-width:none}.factor-print-modal-footer{flex-direction:column-reverse}.factor-print-modal-footer .visitor-button{width:100%}}
+
+
+/* Pagination styles scoped to the Factor page, matching PishFactor.razor */
+.factor-list-page .pish-pagination-summary{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin:4px 0 10px}
+.factor-list-page .pish-pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;direction:ltr;flex-wrap:wrap}
+.factor-list-page .pish-page-button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.factor-list-page .pish-page-button:hover:not(:disabled){border-color:var(--accent);background:var(--surface-soft);color:var(--accent);transform:translateY(-1px)}
+.factor-list-page .pish-page-button.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 18%,transparent)}
+.factor-list-page .pish-page-button:disabled{opacity:.35;cursor:not-allowed}
+.factor-list-page .pish-page-arrow{font-size:20px;font-weight:700;line-height:1}
+.factor-list-page .pish-page-ellipsis{min-width:20px;text-align:center;color:var(--muted);font-size:15px;letter-spacing:2px}
+@media(max-width:760px){.factor-list-page .pish-pagination-summary{gap:8px;flex-wrap:wrap}.factor-list-page .pish-pagination{justify-content:center}}
+@media(max-width:480px){.factor-list-page .pish-pagination{gap:4px}.factor-list-page .pish-page-button{min-width:32px;height:33px;padding:0 8px}.factor-list-page .pish-page-arrow{min-width:30px}}
