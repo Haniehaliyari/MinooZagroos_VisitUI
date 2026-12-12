@@ -223,6 +223,18 @@
             </section>
         </div>
     }
+
+    @if (factorNotFoundPopup)
+    {
+        <div class="factor-not-found-backdrop">
+            <section class="factor-not-found-popup" role="alertdialog" aria-modal="true" aria-labelledby="factor-not-found-title" dir="rtl">
+                <div class="factor-not-found-icon">!</div>
+                <h3 id="factor-not-found-title">فاکتور یافت نشد</h3>
+                <p>برای شماره یا بازه انتخاب‌شده فاکتوری پیدا نشد. شماره دیگری وارد کنید.</p>
+                <button type="button" class="visitor-button visitor-button-primary" @onclick="CloseFactorNotFoundPopup">اوکی</button>
+            </section>
+        </div>
+    }
 </div>
 
 @code {
@@ -249,6 +261,7 @@
     private string printEndFactorNo = "";
     private int printCount = 1;
     private string? printError;
+    private bool factorNotFoundPopup;
 
     private List<FactorRow> Filtered => ApplySort(items).ToList();
 
@@ -435,9 +448,17 @@
             if (!response.IsSuccessStatusCode)
             {
                 var errorBody = await response.Content.ReadAsStringAsync();
-                printError = string.IsNullOrWhiteSpace(errorBody)
-                    ? $"خطای سرور هنگام چاپ (HTTP {(int)response.StatusCode})."
-                    : $"چاپ انجام نشد: {errorBody}";
+                if (IsFactorNotFound(errorBody))
+                {
+                    factorNotFoundPopup = true;
+                    printError = null;
+                }
+                else
+                {
+                    printError = string.IsNullOrWhiteSpace(errorBody)
+                        ? $"خطای سرور هنگام چاپ (HTTP {(int)response.StatusCode})."
+                        : $"چاپ انجام نشد: {errorBody}";
+                }
                 return;
             }
 
@@ -461,13 +482,27 @@
         }
         catch (Exception ex)
         {
-            printError = ex.Message;
+            if (IsFactorNotFound(ex.Message))
+            {
+                factorNotFoundPopup = true;
+                printError = null;
+            }
+            else
+            {
+                printError = ex.Message;
+            }
         }
         finally
         {
             printing = false;
         }
     }
+
+    private static bool IsFactorNotFound(string? message) =>
+        !string.IsNullOrWhiteSpace(message) &&
+        message.Contains("فاکتور یافت نشد", StringComparison.OrdinalIgnoreCase);
+
+    private void CloseFactorNotFoundPopup() => factorNotFoundPopup = false;
 
     private void SortBy(string column)
     {
